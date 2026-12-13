@@ -1,0 +1,602 @@
+
+================================================================================
+OPTICA DIAGNOSTIC SESSION STARTED @ 2026-12-13 06:16:29.808
+PID=18661 | PKG=org.codeaurora.snapcam | SDK=37 (Mi Note 10/tucana)
+LOG_DESTINATION=/storage/emulated/0/OPTICA/log/optica_diagnostic.txt (SdCardTarget=true)
+================================================================================
+
+--------------------------------------------------------------------------------
+[#1][2026-12-13 06:16:30.688][INFO][Engine=SYS][CamID=-][Phase=APP_STARTUP]
+TITRE         : Audit Whitelist Aux & Props Tucana
+SYMPTOME      : Package=org.codeaurora.snapcam | Whitelist=true | Root=false
+CAUSE DIRECTE : Package autorisé dans vendor.camera.aux.packagelist (org.codeaurora.snapcam,com.android.camera,org.lineageos.aperture,org.lineageos.aperture.dev).
+SOUS-CAUSES (PROBLEME DANS LE PROBLEME) :
+  1. camera.disable_zsl_mode=1
+  2. ro.mist.camera=108MP + 20MP + 12MP + 5MP + 2MP
+  3. ro.product.device=tucana
+--------------------------------------------------------------------------------
+
+==================== TUCANA_LENS_PROFILE_MATRIX @ 2026-12-13 06:16:30.922 ====================
+Total capteurs découverts: 15
+ID=0 (1x / s5khmx) | Facing=BACK | Role=0 | LogType=0 | Cost=98 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+ID=1 (Front / s5kgd1) | Facing=FRONT | Role=1 | LogType=0 | Cost=98 | Focal=3.85mm f/2.0 | MaxJPEG=3280x2464 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: FOCUS_FIXE: AF matériel absent, éviter le trigger AF bloquant.
+ID=2 (2x / s5k2l7) | Facing=BACK | Role=20 | LogType=0 | Cost=98 | Focal=8.16mm f/2.0 | MaxJPEG=4032x3024 | RAW_CAP=false | RAW_STRM=true (GhostTrap=true) | OIS=true(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: PIEGE_RAW_FANTOME: StreamMap liste des formats RAW mais CAPABILITIES_RAW est ABSENT (provoque onConfigureFailed si surface RAW ajoutée).
+    -> QUIRK: FPS_TELEOBJECTIF: Plages limitées ([15,15], [30,30], [8,30]); [10,10] absent.
+    -> QUIRK: ZSL_DESACTIVE: Recommandé de forcer CONTROL_ENABLE_ZSL=false pour éviter blocage CamX.
+ID=3 (0.6x / imx350) | Facing=BACK | Role=21 | LogType=0 | Cost=98 | Focal=2.35mm f/2.2 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+ID=4 (Macro / ov02a10) | Facing=BACK | Role=22 | LogType=0 | Cost=98 | Focal=1.94mm f/2.4 | MaxJPEG=1600x1200 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+ID=5 (5x / ov08a10) | Facing=BACK | Role=23 | LogType=0 | Cost=98 | Focal=8.74mm f/2.0 | MaxJPEG=3264x2448 | RAW_CAP=false | RAW_STRM=true (GhostTrap=true) | OIS=true(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: PIEGE_RAW_FANTOME: StreamMap liste des formats RAW mais CAPABILITIES_RAW est ABSENT (provoque onConfigureFailed si surface RAW ajoutée).
+    -> QUIRK: FPS_TELEOBJECTIF: Plages limitées ([15,15], [30,30], [8,30]); [10,10] absent.
+    -> QUIRK: ZSL_DESACTIVE: Recommandé de forcer CONTROL_ENABLE_ZSL=false pour éviter blocage CamX.
+ID=6 (SAT-0 / xiaomi_sat) | Facing=BACK | Role=60 | LogType=2 | Cost=98 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: CAPTEUR_LOGIQUE(type=2): Wrapper SAT/Bokeh/AlgoUp.
+ID=7 (Dual-2x / dual_s5k2l7) | Facing=BACK | Role=61 | LogType=1 | Cost=98 | Focal=8.16mm f/2.0 | MaxJPEG=4032x3024 | RAW_CAP=false | RAW_STRM=true (GhostTrap=true) | OIS=true(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: PIEGE_RAW_FANTOME: StreamMap liste des formats RAW mais CAPABILITIES_RAW est ABSENT (provoque onConfigureFailed si surface RAW ajoutée).
+    -> QUIRK: CAPTEUR_LOGIQUE(type=1): Wrapper SAT/Bokeh/AlgoUp.
+ID=8 (SAT-2 / xiaomi_sat) | Facing=BACK | Role=62 | LogType=2 | Cost=98 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: CAPTEUR_LOGIQUE(type=2): Wrapper SAT/Bokeh/AlgoUp.
+ID=9 (Dual-2xB / dual_s5k2l7) | Facing=BACK | Role=63 | LogType=1 | Cost=98 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: CAPTEUR_LOGIQUE(type=1): Wrapper SAT/Bokeh/AlgoUp.
+ID=10 (SAT-120 / xiaomi_sat) | Facing=BACK | Role=120 | LogType=2 | Cost=98 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: CAPTEUR_LOGIQUE(type=2): Wrapper SAT/Bokeh/AlgoUp.
+ID=11 (SAT-180 / xiaomi_sat) | Facing=BACK | Role=180 | LogType=2 | Cost=98 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: CAPTEUR_LOGIQUE(type=2): Wrapper SAT/Bokeh/AlgoUp.
+ID=12 (Algo-0 / algoup) | Facing=BACK | Role=100 | LogType=6 | Cost=1 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: CAPTEUR_LOGIQUE(type=6): Wrapper SAT/Bokeh/AlgoUp.
+ID=13 (Algo-F / algoup) | Facing=FRONT | Role=101 | LogType=6 | Cost=1 | Focal=3.85mm f/2.0 | MaxJPEG=3280x2464 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: FOCUS_FIXE: AF matériel absent, éviter le trigger AF bloquant.
+    -> QUIRK: CAPTEUR_LOGIQUE(type=6): Wrapper SAT/Bokeh/AlgoUp.
+ID=14 (Algo-2 / algoup) | Facing=BACK | Role=102 | LogType=6 | Cost=1 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: CAPTEUR_LOGIQUE(type=6): Wrapper SAT/Bokeh/AlgoUp.
+==================== END TUCANA_LENS_PROFILE_MATRIX ====================
+
+--------------------------------------------------------------------------------
+[#2][2026-12-13 06:16:34.062][ERROR][Engine=CAM2][CamID=0][Phase=CAM2_SWITCH_START]
+TITRE         : Échec CameraDevice sur Principal 108MP (binné) (ERROR_MAX_CAMERAS_IN_USE (2))
+SYMPTOME      : CameraDevice.StateCallback.onError(ERROR_MAX_CAMERAS_IN_USE (2)) déclenché sur ID=0 (s5khmx)
+CAUSE DIRECTE : Saturation du budget ressource HAL (98/100) ou verrou encore détenu par l'ancien flux.
+SOUS-CAUSES (PROBLEME DANS LE PROBLEME) :
+  1. Sous-cause 2: Sur Tucana, chaque capteur physique a un resourceCost=98/100. 98 + 98 > 100 interdit tout chevauchement même de quelques millisecondes.
+REMEDIATION   : Fermeture forcée + attente du verrou de libération HAL avant réinitialisation ou passage au palier de repli.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#3][2026-12-13 06:16:34.104][ERROR][Engine=CAM2][CamID=0][Phase=CAM2_SWITCH_START]
+TITRE         : Timeout ou échec d'ouverture Camera2 ID 0
+SYMPTOME      : CameraDevice error=2
+CAUSE DIRECTE : Le HAL CamX n'a pas ouvert le capteur s5khmx dans le délai imparti.
+SOUS-CAUSES (PROBLEME DANS LE PROBLEME) :
+  1. Fermeture précédente propre=true (ID précédent=null)
+  2. Coût ressource capteur=98/100
+REMEDIATION   : Libération forcée ; essayer de rouvrir ou basculer vers CameraX.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#4][2026-12-13 06:16:51.198][INFO][Engine=CAM2][CamID=0][Phase=CAM2_STREAMING_TIER_0]
+TITRE         : Session Camera2 active sur 1x (ID 0)
+SYMPTOME      : Streaming démarré au palier 0 [Preview+YUV+JPEG] Preview=1920x1440
+CAUSE DIRECTE : Configuration nominale acceptée par le HAL.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#5][2026-12-13 06:16:52.528][INFO][Engine=CAM2][CamID=5][Phase=CAM2_STREAMING_TIER_0]
+TITRE         : Session Camera2 active sur 5x (ID 5)
+SYMPTOME      : Streaming démarré au palier 0 [Preview+YUV+JPEG] Preview=1920x1440
+CAUSE DIRECTE : Configuration nominale acceptée par le HAL.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#6][2026-12-13 06:16:56.190][INFO][Engine=CAMX][CamID=5][Phase=CAM2_STREAMING_TIER_0]
+TITRE         : Bascule Moteur -> CAMX
+SYMPTOME      : Changement de moteur sur l'objectif ID 5
+CAUSE DIRECTE : Action utilisateur pour comparer Camera2 vs CameraX.
+--------------------------------------------------------------------------------
+
+================================================================================
+OPTICA DIAGNOSTIC SESSION STARTED @ 2026-12-13 06:17:10.869
+PID=19096 | PKG=org.codeaurora.snapcam | SDK=37 (Mi Note 10/tucana)
+LOG_DESTINATION=/storage/emulated/0/OPTICA/log/optica_diagnostic.txt (SdCardTarget=true)
+================================================================================
+
+--------------------------------------------------------------------------------
+[#1][2026-12-13 06:17:11.705][INFO][Engine=SYS][CamID=-][Phase=APP_STARTUP]
+TITRE         : Audit Whitelist Aux & Props Tucana
+SYMPTOME      : Package=org.codeaurora.snapcam | Whitelist=true | Root=false
+CAUSE DIRECTE : Package autorisé dans vendor.camera.aux.packagelist (org.codeaurora.snapcam,com.android.camera,org.lineageos.aperture,org.lineageos.aperture.dev).
+SOUS-CAUSES (PROBLEME DANS LE PROBLEME) :
+  1. camera.disable_zsl_mode=1
+  2. ro.mist.camera=108MP + 20MP + 12MP + 5MP + 2MP
+  3. ro.product.device=tucana
+--------------------------------------------------------------------------------
+
+==================== TUCANA_LENS_PROFILE_MATRIX @ 2026-12-13 06:17:11.929 ====================
+Total capteurs découverts: 15
+ID=0 (1x / s5khmx) | Facing=BACK | Role=0 | LogType=0 | Cost=98 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+ID=1 (Front / s5kgd1) | Facing=FRONT | Role=1 | LogType=0 | Cost=98 | Focal=3.85mm f/2.0 | MaxJPEG=3280x2464 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: FOCUS_FIXE: AF matériel absent, éviter le trigger AF bloquant.
+ID=2 (2x / s5k2l7) | Facing=BACK | Role=20 | LogType=0 | Cost=98 | Focal=8.16mm f/2.0 | MaxJPEG=4032x3024 | RAW_CAP=false | RAW_STRM=true (GhostTrap=true) | OIS=true(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: PIEGE_RAW_FANTOME: StreamMap liste des formats RAW mais CAPABILITIES_RAW est ABSENT (provoque onConfigureFailed si surface RAW ajoutée).
+    -> QUIRK: FPS_TELEOBJECTIF: Plages limitées ([15,15], [30,30], [8,30]); [10,10] absent.
+    -> QUIRK: ZSL_DESACTIVE: Recommandé de forcer CONTROL_ENABLE_ZSL=false pour éviter blocage CamX.
+ID=3 (0.6x / imx350) | Facing=BACK | Role=21 | LogType=0 | Cost=98 | Focal=2.35mm f/2.2 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+ID=4 (Macro / ov02a10) | Facing=BACK | Role=22 | LogType=0 | Cost=98 | Focal=1.94mm f/2.4 | MaxJPEG=1600x1200 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+ID=5 (5x / ov08a10) | Facing=BACK | Role=23 | LogType=0 | Cost=98 | Focal=8.74mm f/2.0 | MaxJPEG=3264x2448 | RAW_CAP=false | RAW_STRM=true (GhostTrap=true) | OIS=true(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: PIEGE_RAW_FANTOME: StreamMap liste des formats RAW mais CAPABILITIES_RAW est ABSENT (provoque onConfigureFailed si surface RAW ajoutée).
+    -> QUIRK: FPS_TELEOBJECTIF: Plages limitées ([15,15], [30,30], [8,30]); [10,10] absent.
+    -> QUIRK: ZSL_DESACTIVE: Recommandé de forcer CONTROL_ENABLE_ZSL=false pour éviter blocage CamX.
+ID=6 (SAT-0 / xiaomi_sat) | Facing=BACK | Role=60 | LogType=2 | Cost=98 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: CAPTEUR_LOGIQUE(type=2): Wrapper SAT/Bokeh/AlgoUp.
+ID=7 (Dual-2x / dual_s5k2l7) | Facing=BACK | Role=61 | LogType=1 | Cost=98 | Focal=8.16mm f/2.0 | MaxJPEG=4032x3024 | RAW_CAP=false | RAW_STRM=true (GhostTrap=true) | OIS=true(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: PIEGE_RAW_FANTOME: StreamMap liste des formats RAW mais CAPABILITIES_RAW est ABSENT (provoque onConfigureFailed si surface RAW ajoutée).
+    -> QUIRK: CAPTEUR_LOGIQUE(type=1): Wrapper SAT/Bokeh/AlgoUp.
+ID=8 (SAT-2 / xiaomi_sat) | Facing=BACK | Role=62 | LogType=2 | Cost=98 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: CAPTEUR_LOGIQUE(type=2): Wrapper SAT/Bokeh/AlgoUp.
+ID=9 (Dual-2xB / dual_s5k2l7) | Facing=BACK | Role=63 | LogType=1 | Cost=98 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: CAPTEUR_LOGIQUE(type=1): Wrapper SAT/Bokeh/AlgoUp.
+ID=10 (SAT-120 / xiaomi_sat) | Facing=BACK | Role=120 | LogType=2 | Cost=98 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: CAPTEUR_LOGIQUE(type=2): Wrapper SAT/Bokeh/AlgoUp.
+ID=11 (SAT-180 / xiaomi_sat) | Facing=BACK | Role=180 | LogType=2 | Cost=98 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: CAPTEUR_LOGIQUE(type=2): Wrapper SAT/Bokeh/AlgoUp.
+ID=12 (Algo-0 / algoup) | Facing=BACK | Role=100 | LogType=6 | Cost=1 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: CAPTEUR_LOGIQUE(type=6): Wrapper SAT/Bokeh/AlgoUp.
+ID=13 (Algo-F / algoup) | Facing=FRONT | Role=101 | LogType=6 | Cost=1 | Focal=3.85mm f/2.0 | MaxJPEG=3280x2464 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: FOCUS_FIXE: AF matériel absent, éviter le trigger AF bloquant.
+    -> QUIRK: CAPTEUR_LOGIQUE(type=6): Wrapper SAT/Bokeh/AlgoUp.
+ID=14 (Algo-2 / algoup) | Facing=BACK | Role=102 | LogType=6 | Cost=1 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: CAPTEUR_LOGIQUE(type=6): Wrapper SAT/Bokeh/AlgoUp.
+==================== END TUCANA_LENS_PROFILE_MATRIX ====================
+
+--------------------------------------------------------------------------------
+[#2][2026-12-13 06:17:14.950][ERROR][Engine=CAM2][CamID=0][Phase=CAM2_SWITCH_START]
+TITRE         : Échec CameraDevice sur Principal 108MP (binné) (ERROR_MAX_CAMERAS_IN_USE (2))
+SYMPTOME      : CameraDevice.StateCallback.onError(ERROR_MAX_CAMERAS_IN_USE (2)) déclenché sur ID=0 (s5khmx)
+CAUSE DIRECTE : Saturation du budget ressource HAL (98/100) ou verrou encore détenu par l'ancien flux.
+SOUS-CAUSES (PROBLEME DANS LE PROBLEME) :
+  1. Sous-cause 2: Sur Tucana, chaque capteur physique a un resourceCost=98/100. 98 + 98 > 100 interdit tout chevauchement même de quelques millisecondes.
+REMEDIATION   : Fermeture forcée + attente du verrou de libération HAL avant réinitialisation ou passage au palier de repli.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#3][2026-12-13 06:17:15.211][ERROR][Engine=CAM2][CamID=0][Phase=CAM2_SWITCH_START]
+TITRE         : Timeout ou échec d'ouverture Camera2 ID 0
+SYMPTOME      : CameraDevice error=2
+CAUSE DIRECTE : Le HAL CamX n'a pas ouvert le capteur s5khmx dans le délai imparti.
+SOUS-CAUSES (PROBLEME DANS LE PROBLEME) :
+  1. Fermeture précédente propre=true (ID précédent=null)
+  2. Coût ressource capteur=98/100
+REMEDIATION   : Libération forcée ; essayer de rouvrir ou basculer vers CameraX.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#4][2026-12-13 06:17:22.472][INFO][Engine=CAMX][CamID=0][Phase=CAM2_SWITCH_START]
+TITRE         : Bascule Moteur -> CAMX
+SYMPTOME      : Changement de moteur sur l'objectif ID 0
+CAUSE DIRECTE : Action utilisateur pour comparer Camera2 vs CameraX.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#5][2026-12-13 06:17:22.568][ERROR][Engine=CAMX][CamID=0][Phase=CAMX_BIND_START]
+TITRE         : Échec CameraX (Palier -1) sur ID 0
+SYMPTOME      : StandaloneCoroutine was cancelled
+CAUSE DIRECTE : Échec de liaison ou d'ouverture via ProcessCameraProvider + Camera2CameraFilter.
+SOUS-CAUSES (PROBLEME DANS LE PROBLEME) :
+  1. Sous-cause ressource: unbindAll() sur CameraX relâche CameraDevice de manière asynchrone; une réouverture trop rapide provoque ERROR_MAX_CAMERAS_IN_USE.
+REMEDIATION   : Repli vers palier CameraX allégé ou bascule recommandée vers Camera2 Direct.
+DETAILS HAL / STACK :
+  | kotlinx.coroutines.JobCancellationException: StandaloneCoroutine was cancelled; job=StandaloneCoroutine{Cancelling}@354d5b0
+  | 
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#6][2026-12-13 06:17:22.858][INFO][Engine=CAMX][CamID=0][Phase=CAMX_STREAMING_TIER_0]
+TITRE         : Session CameraX active sur 1x (ID 0)
+SYMPTOME      : CamX(Preview+Capture+Analysis) lié avec succès via Camera2CameraFilter
+CAUSE DIRECTE : UseCases nominaux acceptés.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#7][2026-12-13 06:17:25.881][ERROR][Engine=CAMX][CamID=0][Phase=CAMX_STREAMING_TIER_0]
+TITRE         : Échec CameraX (Palier 0) sur ID 0
+SYMPTOME      : Erreur d'état CameraX code=1
+CAUSE DIRECTE : Échec de liaison ou d'ouverture via ProcessCameraProvider + Camera2CameraFilter.
+SOUS-CAUSES (PROBLEME DANS LE PROBLEME) :
+  1. Sous-cause CameraState errorCode=1 (CameraX interop).
+  2. Sous-cause ressource: unbindAll() sur CameraX relâche CameraDevice de manière asynchrone; une réouverture trop rapide provoque ERROR_MAX_CAMERAS_IN_USE.
+REMEDIATION   : Repli vers palier CameraX allégé ou bascule recommandée vers Camera2 Direct.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#8][2026-12-13 06:17:29.060][INFO][Engine=CAMX][CamID=2][Phase=CAMX_STREAMING_TIER_0]
+TITRE         : Session CameraX active sur 2x (ID 2)
+SYMPTOME      : CamX(Preview+Capture+Analysis) lié avec succès via Camera2CameraFilter
+CAUSE DIRECTE : UseCases nominaux acceptés.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#9][2026-12-13 06:17:32.919][ERROR][Engine=CAMX][CamID=2][Phase=CAMX_STREAMING_TIER_0]
+TITRE         : Échec CameraX (Palier 0) sur ID 2
+SYMPTOME      : Erreur d'état CameraX code=1
+CAUSE DIRECTE : Échec de liaison ou d'ouverture via ProcessCameraProvider + Camera2CameraFilter.
+SOUS-CAUSES (PROBLEME DANS LE PROBLEME) :
+  1. Sous-cause CameraState errorCode=1 (CameraX interop).
+  2. Sous-cause ressource: unbindAll() sur CameraX relâche CameraDevice de manière asynchrone; une réouverture trop rapide provoque ERROR_MAX_CAMERAS_IN_USE.
+REMEDIATION   : Repli vers palier CameraX allégé ou bascule recommandée vers Camera2 Direct.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#10][2026-12-13 06:17:38.272][INFO][Engine=CAMX][CamID=0][Phase=CAMX_STREAMING_TIER_0]
+TITRE         : Session CameraX active sur 1x (ID 0)
+SYMPTOME      : CamX(Preview+Capture+Analysis) lié avec succès via Camera2CameraFilter
+CAUSE DIRECTE : UseCases nominaux acceptés.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#11][2026-12-13 06:17:43.328][INFO][Engine=CAMX][CamID=3][Phase=CAMX_STREAMING_TIER_0]
+TITRE         : Session CameraX active sur 0.6x (ID 3)
+SYMPTOME      : CamX(Preview+Capture+Analysis) lié avec succès via Camera2CameraFilter
+CAUSE DIRECTE : UseCases nominaux acceptés.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#12][2026-12-13 06:17:57.835][INFO][Engine=CAMX][CamID=4][Phase=CAMX_STREAMING_TIER_0]
+TITRE         : Session CameraX active sur Macro (ID 4)
+SYMPTOME      : CamX(Preview+Capture+Analysis) lié avec succès via Camera2CameraFilter
+CAUSE DIRECTE : UseCases nominaux acceptés.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#13][2026-12-13 06:18:01.012][INFO][Engine=CAMX][CamID=2][Phase=CAMX_STREAMING_TIER_0]
+TITRE         : Session CameraX active sur 2x (ID 2)
+SYMPTOME      : CamX(Preview+Capture+Analysis) lié avec succès via Camera2CameraFilter
+CAUSE DIRECTE : UseCases nominaux acceptés.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#14][2026-12-13 06:18:05.402][INFO][Engine=CAM2][CamID=2][Phase=CAMX_STREAMING_TIER_0]
+TITRE         : Bascule Moteur -> CAM2
+SYMPTOME      : Changement de moteur sur l'objectif ID 2
+CAUSE DIRECTE : Action utilisateur pour comparer Camera2 vs CameraX.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#15][2026-12-13 06:18:07.472][WARN][Engine=CAM2][CamID=2][Phase=CAM2_SESSION_TIER_0]
+TITRE         : Exception createCaptureSession Palier 0 (ID 2)
+SYMPTOME      : CameraAccessException: CAMERA_ERROR (3): endConfigureLocked:937: Camera 2: Error configuring streams: Broken pipe (-32)
+CAUSE DIRECTE : Rejet immédiat avant onConfigured pour Preview+YUV+JPEG.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#18][2026-12-13 06:18:07.478][WARN][Engine=CAM2][CamID=2][Phase=CAM2_SESSION_TIER_1]
+TITRE         : Exception createCaptureSession Palier 1 (ID 2)
+SYMPTOME      : CameraAccessException: CAMERA_ERROR (3): The camera device has encountered a serious error
+CAUSE DIRECTE : Rejet immédiat avant onConfigured pour Preview+JPEG.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#16][2026-12-13 06:18:07.474][ERROR][Engine=CAM2][CamID=2][Phase=CAM2_SESSION_TIER_0]
+TITRE         : Échec CameraDevice sur Téléobjectif Portrait 2x (ERROR_CAMERA_DEVICE (4))
+SYMPTOME      : CameraDevice.StateCallback.onError(ERROR_CAMERA_DEVICE (4)) déclenché sur ID=2 (s5k2l7)
+CAUSE DIRECTE : Défaillance interne du nœud HAL CamX pour Téléobjectif Portrait 2x.
+SOUS-CAUSES (PROBLEME DANS LE PROBLEME) :
+  1. Sous-cause 1: Le pipeline CamX/CHI du capteur s5k2l7 a rencontré une erreur fatale matérielle ou de synchronisation capteur (sensorsync).
+  2. Sous-cause 2: Ce capteur expose des formats RAW dans StreamConfigurationMap sans capacité RAW active; une requête/surface incompatible peut faire planter le nœud CHI.
+REMEDIATION   : Fermeture forcée + attente du verrou de libération HAL avant réinitialisation ou passage au palier de repli.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#17][2026-12-13 06:18:07.474][WARN][Engine=CAM2][CamID=2][Phase=CAM2_SESSION_TIER_0]
+TITRE         : Rejet de session HAL (Palier 0) sur ID 2
+SYMPTOME      : CameraCaptureSession.onConfigureFailed() pour Téléobjectif Portrait 2x
+CAUSE DIRECTE : Le HAL CamX a refusé la combinaison de surfaces/paramètres du palier 0.
+SOUS-CAUSES (PROBLEME DANS LE PROBLEME) :
+  1. Sous-cause ZSL: camera.disable_zsl_mode=1 sur cette ROM; activer ZSL provoque un rejet CHI sur les flux auxiliaires.
+  2. Sous-cause pipeline Téléobjectif (s5k2l7): Les flux combinés Preview+ImageAnalysis+JPEG à haute résolution dépassent parfois le nombre de ports RDI/IFE alloués par CamX sur les téléobjectifs.
+  3. Sous-cause configuration soumise: Palier=0 | Surfaces=[Preview+YUV+JPEG] | FPS=[8, 30] | ZSL=false
+REMEDIATION   : Bascule automatique vers le palier de repli suivant (réduction du nombre de flux simultanés et/ou résolution 4:3 native).
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#19][2026-12-13 06:18:07.485][WARN][Engine=CAM2][CamID=2][Phase=CAM2_SESSION_TIER_2]
+TITRE         : Exception createCaptureSession Palier 2 (ID 2)
+SYMPTOME      : CameraAccessException: CAMERA_ERROR (3): The camera device has encountered a serious error
+CAUSE DIRECTE : Rejet immédiat avant onConfigured pour Safe4:3_Preview+JPEG.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#21][2026-12-13 06:18:07.499][WARN][Engine=CAM2][CamID=2][Phase=CAM2_SESSION_TIER_3]
+TITRE         : Exception createCaptureSession Palier 3 (ID 2)
+SYMPTOME      : IllegalStateException: CameraDevice was already closed
+CAUSE DIRECTE : Rejet immédiat avant onConfigured pour PreviewOnly_Diag.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#20][2026-12-13 06:18:07.495][WARN][Engine=CAM2][CamID=2][Phase=CAM2_SESSION_TIER_2]
+TITRE         : CameraDevice déconnecté (ID 2)
+SYMPTOME      : onDisconnected() appelé par le HAL
+CAUSE DIRECTE : Priorité reprise par le système ou changement de service.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#22][2026-12-13 06:18:07.501][ERROR][Engine=CAM2][CamID=2][Phase=CAM2_SESSION_TIER_3]
+TITRE         : Tous les paliers de session ont échoué sur ID 2
+SYMPTOME      : Échec des paliers 0..3 sur Téléobjectif Portrait 2x (s5k2l7)
+CAUSE DIRECTE : Aucune combinaison de surfaces acceptée par le HAL CamX.
+SOUS-CAUSES (PROBLEME DANS LE PROBLEME) :
+  1. Vérifiez les détails des paliers précédents dans ce log.
+  2. Si le capteur est bloqué au niveau HAL, tentez une capture root 'dumpsys media.camera' et basculez sur CameraX.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#23][2026-12-13 06:18:07.518][ERROR][Engine=CAMX][CamID=0][Phase=CAM2_SESSION_TIER_3]
+TITRE         : Échec CameraX (Palier 0) sur ID 0
+SYMPTOME      : Erreur d'état CameraX code=8
+CAUSE DIRECTE : Échec de liaison ou d'ouverture via ProcessCameraProvider + Camera2CameraFilter.
+SOUS-CAUSES (PROBLEME DANS LE PROBLEME) :
+  1. Sous-cause CameraState errorCode=8 (CameraX interop).
+  2. Sous-cause ressource: unbindAll() sur CameraX relâche CameraDevice de manière asynchrone; une réouverture trop rapide provoque ERROR_MAX_CAMERAS_IN_USE.
+REMEDIATION   : Repli vers palier CameraX allégé ou bascule recommandée vers Camera2 Direct.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#24][2026-12-13 06:18:07.525][ERROR][Engine=CAMX][CamID=0][Phase=CAM2_SESSION_TIER_3]
+TITRE         : Échec CameraX (Palier 0) sur ID 0
+SYMPTOME      : Erreur d'état CameraX code=8
+CAUSE DIRECTE : Échec de liaison ou d'ouverture via ProcessCameraProvider + Camera2CameraFilter.
+SOUS-CAUSES (PROBLEME DANS LE PROBLEME) :
+  1. Sous-cause CameraState errorCode=8 (CameraX interop).
+  2. Sous-cause ressource: unbindAll() sur CameraX relâche CameraDevice de manière asynchrone; une réouverture trop rapide provoque ERROR_MAX_CAMERAS_IN_USE.
+REMEDIATION   : Repli vers palier CameraX allégé ou bascule recommandée vers Camera2 Direct.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#25][2026-12-13 06:18:07.531][ERROR][Engine=CAMX][CamID=2][Phase=CAM2_SESSION_TIER_3]
+TITRE         : Échec CameraX (Palier 0) sur ID 2
+SYMPTOME      : Erreur d'état CameraX code=8
+CAUSE DIRECTE : Échec de liaison ou d'ouverture via ProcessCameraProvider + Camera2CameraFilter.
+SOUS-CAUSES (PROBLEME DANS LE PROBLEME) :
+  1. Sous-cause CameraState errorCode=8 (CameraX interop).
+  2. Sous-cause ressource: unbindAll() sur CameraX relâche CameraDevice de manière asynchrone; une réouverture trop rapide provoque ERROR_MAX_CAMERAS_IN_USE.
+REMEDIATION   : Repli vers palier CameraX allégé ou bascule recommandée vers Camera2 Direct.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#26][2026-12-13 06:18:07.535][ERROR][Engine=CAMX][CamID=2][Phase=CAM2_SESSION_TIER_3]
+TITRE         : Échec CameraX (Palier 0) sur ID 2
+SYMPTOME      : Erreur d'état CameraX code=8
+CAUSE DIRECTE : Échec de liaison ou d'ouverture via ProcessCameraProvider + Camera2CameraFilter.
+SOUS-CAUSES (PROBLEME DANS LE PROBLEME) :
+  1. Sous-cause CameraState errorCode=8 (CameraX interop).
+  2. Sous-cause ressource: unbindAll() sur CameraX relâche CameraDevice de manière asynchrone; une réouverture trop rapide provoque ERROR_MAX_CAMERAS_IN_USE.
+REMEDIATION   : Repli vers palier CameraX allégé ou bascule recommandée vers Camera2 Direct.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#27][2026-12-13 06:18:07.541][ERROR][Engine=CAMX][CamID=4][Phase=CAM2_SESSION_TIER_3]
+TITRE         : Échec CameraX (Palier 0) sur ID 4
+SYMPTOME      : Erreur d'état CameraX code=8
+CAUSE DIRECTE : Échec de liaison ou d'ouverture via ProcessCameraProvider + Camera2CameraFilter.
+SOUS-CAUSES (PROBLEME DANS LE PROBLEME) :
+  1. Sous-cause CameraState errorCode=8 (CameraX interop).
+  2. Sous-cause ressource: unbindAll() sur CameraX relâche CameraDevice de manière asynchrone; une réouverture trop rapide provoque ERROR_MAX_CAMERAS_IN_USE.
+REMEDIATION   : Repli vers palier CameraX allégé ou bascule recommandée vers Camera2 Direct.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#28][2026-12-13 06:18:09.036][INFO][Engine=CAMX][CamID=2][Phase=CAM2_SESSION_TIER_3]
+TITRE         : Bascule Moteur -> CAMX
+SYMPTOME      : Changement de moteur sur l'objectif ID 2
+CAUSE DIRECTE : Action utilisateur pour comparer Camera2 vs CameraX.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#29][2026-12-13 06:18:09.496][ERROR][Engine=CAMX][CamID=2][Phase=CAMX_BIND_TIER_0]
+TITRE         : Échec CameraX (Palier 0) sur ID 2
+SYMPTOME      : No available camera can be found. Cams:0 PhyId:null  Filters:1 Id:Identifier{value=java.lang.Object@dc7d448}
+CAUSE DIRECTE : Échec de liaison ou d'ouverture via ProcessCameraProvider + Camera2CameraFilter.
+SOUS-CAUSES (PROBLEME DANS LE PROBLEME) :
+  1. Sous-cause CameraX UseCase: CameraX a refusé la combinaison de UseCases sur un capteur de niveau LEVEL_3.
+  2. Sous-cause ressource: unbindAll() sur CameraX relâche CameraDevice de manière asynchrone; une réouverture trop rapide provoque ERROR_MAX_CAMERAS_IN_USE.
+REMEDIATION   : Repli vers palier CameraX allégé ou bascule recommandée vers Camera2 Direct.
+DETAILS HAL / STACK :
+  | java.lang.IllegalArgumentException: No available camera can be found. Cams:0 PhyId:null  Filters:1 Id:Identifier{value=java.lang.Object@dc7d448}
+  | 	at androidx.camera.core.CameraSelector.select(CameraSelector.java:109)
+  | 	at androidx.camera.lifecycle.LifecycleCameraProviderImpl.bindToLifecycleInternal(LifecycleCameraProviderImpl.kt:579)
+  | 	at androidx.camera.lifecycle.LifecycleCameraProviderImpl.bindToLifecycleInternal$default(LifecycleCameraProviderImpl.kt:564)
+  | 	at androidx.camera.lifecycle.LifecycleCameraProviderImpl.bindToLifecycle(LifecycleCameraProviderImpl.kt:260)
+  | 	at androidx.camera.lifecycle.ProcessCameraProvider.bindToLifecycle(ProcessCameraProvider.kt:214)
+  | 	at com.example.camera.CameraXEngine$openLens$2$bindResult$1.invokeSuspend(CameraXEngine.kt:150)
+  | 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+  | 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+  | 	at android.os.Handler.handleCallback(Handler.java:1095)
+  | 	at android.os.Handler.dispatchMessageImpl(Handler.java:135)
+  | 	at android.os.Handler.dispatchMessage(Handler.java:125)
+  | 	at android.os.Looper.loopOnce(Looper.java:296)
+  | 	at android.os.Looper.loop(Looper.java:397)
+  | 	at android.app.ActivityThread.main(ActivityThread.java:9568)
+  | 	at java.lang.reflect.Method.invoke(Native Method)
+  | 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:578)
+  | 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:939)
+  | 
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#30][2026-12-13 06:18:09.520][ERROR][Engine=CAMX][CamID=2][Phase=CAMX_BIND_TIER_1]
+TITRE         : Échec CameraX (Palier 1) sur ID 2
+SYMPTOME      : No available camera can be found. Cams:0 PhyId:null  Filters:1 Id:Identifier{value=java.lang.Object@dc7d448}
+CAUSE DIRECTE : Échec de liaison ou d'ouverture via ProcessCameraProvider + Camera2CameraFilter.
+SOUS-CAUSES (PROBLEME DANS LE PROBLEME) :
+  1. Sous-cause CameraX UseCase: CameraX a refusé la combinaison de UseCases sur un capteur de niveau LEVEL_3.
+  2. Sous-cause ressource: unbindAll() sur CameraX relâche CameraDevice de manière asynchrone; une réouverture trop rapide provoque ERROR_MAX_CAMERAS_IN_USE.
+REMEDIATION   : Repli vers palier CameraX allégé ou bascule recommandée vers Camera2 Direct.
+DETAILS HAL / STACK :
+  | java.lang.IllegalArgumentException: No available camera can be found. Cams:0 PhyId:null  Filters:1 Id:Identifier{value=java.lang.Object@dc7d448}
+  | 	at androidx.camera.core.CameraSelector.select(CameraSelector.java:109)
+  | 	at androidx.camera.lifecycle.LifecycleCameraProviderImpl.bindToLifecycleInternal(LifecycleCameraProviderImpl.kt:579)
+  | 	at androidx.camera.lifecycle.LifecycleCameraProviderImpl.bindToLifecycleInternal$default(LifecycleCameraProviderImpl.kt:564)
+  | 	at androidx.camera.lifecycle.LifecycleCameraProviderImpl.bindToLifecycle(LifecycleCameraProviderImpl.kt:260)
+  | 	at androidx.camera.lifecycle.ProcessCameraProvider.bindToLifecycle(ProcessCameraProvider.kt:214)
+  | 	at com.example.camera.CameraXEngine$openLens$2$bindResult$1.invokeSuspend(CameraXEngine.kt:150)
+  | 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+  | 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+  | 	at android.os.Handler.handleCallback(Handler.java:1095)
+  | 	at android.os.Handler.dispatchMessageImpl(Handler.java:135)
+  | 	at android.os.Handler.dispatchMessage(Handler.java:125)
+  | 	at android.os.Looper.loopOnce(Looper.java:296)
+  | 	at android.os.Looper.loop(Looper.java:397)
+  | 	at android.app.ActivityThread.main(ActivityThread.java:9568)
+  | 	at java.lang.reflect.Method.invoke(Native Method)
+  | 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:578)
+  | 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:939)
+  | 
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#31][2026-12-13 06:18:09.557][ERROR][Engine=CAMX][CamID=2][Phase=CAMX_BIND_TIER_2]
+TITRE         : Échec CameraX (Palier 2) sur ID 2
+SYMPTOME      : No available camera can be found. Cams:0 PhyId:null  Filters:1 Id:Identifier{value=java.lang.Object@dc7d448}
+CAUSE DIRECTE : Échec de liaison ou d'ouverture via ProcessCameraProvider + Camera2CameraFilter.
+SOUS-CAUSES (PROBLEME DANS LE PROBLEME) :
+  1. Sous-cause CameraX UseCase: CameraX a refusé la combinaison de UseCases sur un capteur de niveau LEVEL_3.
+  2. Sous-cause ressource: unbindAll() sur CameraX relâche CameraDevice de manière asynchrone; une réouverture trop rapide provoque ERROR_MAX_CAMERAS_IN_USE.
+REMEDIATION   : Repli vers palier CameraX allégé ou bascule recommandée vers Camera2 Direct.
+DETAILS HAL / STACK :
+  | java.lang.IllegalArgumentException: No available camera can be found. Cams:0 PhyId:null  Filters:1 Id:Identifier{value=java.lang.Object@dc7d448}
+  | 	at androidx.camera.core.CameraSelector.select(CameraSelector.java:109)
+  | 	at androidx.camera.lifecycle.LifecycleCameraProviderImpl.bindToLifecycleInternal(LifecycleCameraProviderImpl.kt:579)
+  | 	at androidx.camera.lifecycle.LifecycleCameraProviderImpl.bindToLifecycleInternal$default(LifecycleCameraProviderImpl.kt:564)
+  | 	at androidx.camera.lifecycle.LifecycleCameraProviderImpl.bindToLifecycle(LifecycleCameraProviderImpl.kt:260)
+  | 	at androidx.camera.lifecycle.ProcessCameraProvider.bindToLifecycle(ProcessCameraProvider.kt:214)
+  | 	at com.example.camera.CameraXEngine$openLens$2$bindResult$1.invokeSuspend(CameraXEngine.kt:150)
+  | 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+  | 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+  | 	at android.os.Handler.handleCallback(Handler.java:1095)
+  | 	at android.os.Handler.dispatchMessageImpl(Handler.java:135)
+  | 	at android.os.Handler.dispatchMessage(Handler.java:125)
+  | 	at android.os.Looper.loopOnce(Looper.java:296)
+  | 	at android.os.Looper.loop(Looper.java:397)
+  | 	at android.app.ActivityThread.main(ActivityThread.java:9568)
+  | 	at java.lang.reflect.Method.invoke(Native Method)
+  | 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:578)
+  | 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:939)
+  | 
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#32][2026-12-13 06:18:12.186][ERROR][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_0]
+TITRE         : Échec CameraX (Palier 0) sur ID 5
+SYMPTOME      : No available camera can be found. Cams:0 PhyId:null  Filters:1 Id:Identifier{value=java.lang.Object@dc7d448}
+CAUSE DIRECTE : Échec de liaison ou d'ouverture via ProcessCameraProvider + Camera2CameraFilter.
+SOUS-CAUSES (PROBLEME DANS LE PROBLEME) :
+  1. Sous-cause CameraX UseCase: CameraX a refusé la combinaison de UseCases sur un capteur de niveau LEVEL_3.
+  2. Sous-cause ressource: unbindAll() sur CameraX relâche CameraDevice de manière asynchrone; une réouverture trop rapide provoque ERROR_MAX_CAMERAS_IN_USE.
+REMEDIATION   : Repli vers palier CameraX allégé ou bascule recommandée vers Camera2 Direct.
+DETAILS HAL / STACK :
+  | java.lang.IllegalArgumentException: No available camera can be found. Cams:0 PhyId:null  Filters:1 Id:Identifier{value=java.lang.Object@dc7d448}
+  | 	at androidx.camera.core.CameraSelector.select(CameraSelector.java:109)
+  | 	at androidx.camera.lifecycle.LifecycleCameraProviderImpl.bindToLifecycleInternal(LifecycleCameraProviderImpl.kt:579)
+  | 	at androidx.camera.lifecycle.LifecycleCameraProviderImpl.bindToLifecycleInternal$default(LifecycleCameraProviderImpl.kt:564)
+  | 	at androidx.camera.lifecycle.LifecycleCameraProviderImpl.bindToLifecycle(LifecycleCameraProviderImpl.kt:260)
+  | 	at androidx.camera.lifecycle.ProcessCameraProvider.bindToLifecycle(ProcessCameraProvider.kt:214)
+  | 	at com.example.camera.CameraXEngine$openLens$2$bindResult$1.invokeSuspend(CameraXEngine.kt:150)
+  | 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+  | 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+  | 	at android.os.Handler.handleCallback(Handler.java:1095)
+  | 	at android.os.Handler.dispatchMessageImpl(Handler.java:135)
+  | 	at android.os.Handler.dispatchMessage(Handler.java:125)
+  | 	at android.os.Looper.loopOnce(Looper.java:296)
+  | 	at android.os.Looper.loop(Looper.java:397)
+  | 	at android.app.ActivityThread.main(ActivityThread.java:9568)
+  | 	at java.lang.reflect.Method.invoke(Native Method)
+  | 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:578)
+  | 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:939)
+  | 
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#33][2026-12-13 06:18:12.210][ERROR][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_1]
+TITRE         : Échec CameraX (Palier 1) sur ID 5
+SYMPTOME      : No available camera can be found. Cams:0 PhyId:null  Filters:1 Id:Identifier{value=java.lang.Object@dc7d448}
+CAUSE DIRECTE : Échec de liaison ou d'ouverture via ProcessCameraProvider + Camera2CameraFilter.
+SOUS-CAUSES (PROBLEME DANS LE PROBLEME) :
+  1. Sous-cause CameraX UseCase: CameraX a refusé la combinaison de UseCases sur un capteur de niveau LEVEL_3.
+  2. Sous-cause ressource: unbindAll() sur CameraX relâche CameraDevice de manière asynchrone; une réouverture trop rapide provoque ERROR_MAX_CAMERAS_IN_USE.
+REMEDIATION   : Repli vers palier CameraX allégé ou bascule recommandée vers Camera2 Direct.
+DETAILS HAL / STACK :
+  | java.lang.IllegalArgumentException: No available camera can be found. Cams:0 PhyId:null  Filters:1 Id:Identifier{value=java.lang.Object@dc7d448}
+  | 	at androidx.camera.core.CameraSelector.select(CameraSelector.java:109)
+  | 	at androidx.camera.lifecycle.LifecycleCameraProviderImpl.bindToLifecycleInternal(LifecycleCameraProviderImpl.kt:579)
+  | 	at androidx.camera.lifecycle.LifecycleCameraProviderImpl.bindToLifecycleInternal$default(LifecycleCameraProviderImpl.kt:564)
+  | 	at androidx.camera.lifecycle.LifecycleCameraProviderImpl.bindToLifecycle(LifecycleCameraProviderImpl.kt:260)
+  | 	at androidx.camera.lifecycle.ProcessCameraProvider.bindToLifecycle(ProcessCameraProvider.kt:214)
+  | 	at com.example.camera.CameraXEngine$openLens$2$bindResult$1.invokeSuspend(CameraXEngine.kt:150)
+  | 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+  | 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+  | 	at android.os.Handler.handleCallback(Handler.java:1095)
+  | 	at android.os.Handler.dispatchMessageImpl(Handler.java:135)
+  | 	at android.os.Handler.dispatchMessage(Handler.java:125)
+  | 	at android.os.Looper.loopOnce(Looper.java:296)
+  | 	at android.os.Looper.loop(Looper.java:397)
+  | 	at android.app.ActivityThread.main(ActivityThread.java:9568)
+  | 	at java.lang.reflect.Method.invoke(Native Method)
+  | 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:578)
+  | 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:939)
+  | 
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#34][2026-12-13 06:18:12.256][ERROR][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_2]
+TITRE         : Échec CameraX (Palier 2) sur ID 5
+SYMPTOME      : No available camera can be found. Cams:0 PhyId:null  Filters:1 Id:Identifier{value=java.lang.Object@dc7d448}
+CAUSE DIRECTE : Échec de liaison ou d'ouverture via ProcessCameraProvider + Camera2CameraFilter.
+SOUS-CAUSES (PROBLEME DANS LE PROBLEME) :
+  1. Sous-cause CameraX UseCase: CameraX a refusé la combinaison de UseCases sur un capteur de niveau LEVEL_3.
+  2. Sous-cause ressource: unbindAll() sur CameraX relâche CameraDevice de manière asynchrone; une réouverture trop rapide provoque ERROR_MAX_CAMERAS_IN_USE.
+REMEDIATION   : Repli vers palier CameraX allégé ou bascule recommandée vers Camera2 Direct.
+DETAILS HAL / STACK :
+  | java.lang.IllegalArgumentException: No available camera can be found. Cams:0 PhyId:null  Filters:1 Id:Identifier{value=java.lang.Object@dc7d448}
+  | 	at androidx.camera.core.CameraSelector.select(CameraSelector.java:109)
+  | 	at androidx.camera.lifecycle.LifecycleCameraProviderImpl.bindToLifecycleInternal(LifecycleCameraProviderImpl.kt:579)
+  | 	at androidx.camera.lifecycle.LifecycleCameraProviderImpl.bindToLifecycleInternal$default(LifecycleCameraProviderImpl.kt:564)
+  | 	at androidx.camera.lifecycle.LifecycleCameraProviderImpl.bindToLifecycle(LifecycleCameraProviderImpl.kt:260)
+  | 	at androidx.camera.lifecycle.ProcessCameraProvider.bindToLifecycle(ProcessCameraProvider.kt:214)
+  | 	at com.example.camera.CameraXEngine$openLens$2$bindResult$1.invokeSuspend(CameraXEngine.kt:150)
+  | 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+  | 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+  | 	at android.os.Handler.handleCallback(Handler.java:1095)
+  | 	at android.os.Handler.dispatchMessageImpl(Handler.java:135)
+  | 	at android.os.Handler.dispatchMessage(Handler.java:125)
+  | 	at android.os.Looper.loopOnce(Looper.java:296)
+  | 	at android.os.Looper.loop(Looper.java:397)
+  | 	at android.app.ActivityThread.main(ActivityThread.java:9568)
+  | 	at java.lang.reflect.Method.invoke(Native Method)
+  | 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:578)
+  | 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:939)
+  | 
+--------------------------------------------------------------------------------

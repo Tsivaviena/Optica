@@ -1,7 +1,6 @@
 package com.example.camera
 
 import android.content.Context
-import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CaptureRequest
 import android.net.Uri
 import android.os.Build
@@ -24,6 +23,8 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.Observer
 import com.example.diagnostics.CameraLensProfile
 import com.example.diagnostics.CausalFailureAnalyzer
 import com.example.diagnostics.DiagnosticSeverity
@@ -31,6 +32,7 @@ import com.example.diagnostics.EngineMode
 import com.example.diagnostics.SingleLogFileWriter
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -44,7 +46,8 @@ import java.util.concurrent.Executors
 
 @OptIn(ExperimentalCamera2Interop::class)
 class CameraXEngine(
-    private val context: Context
+    private val context: Context,
+    private val availabilityTracker: CameraHalAvailabilityTracker
 ) {
     private val switchMutex = Mutex()
     private val analysisExecutor = Executors.newSingleThreadExecutor()
@@ -54,8 +57,13 @@ class CameraXEngine(
     private var activeImageCapture: ImageCapture? = null
     private var currentProfile: CameraLensProfile? = null
 
+    private var observedStateLiveData: LiveData<CameraState>? = null
+    private var observedStateObserver: Observer<CameraState>? = null
+
     private val _sessionState = MutableStateFlow<EngineSessionState>(EngineSessionState.Idle)
     val sessionState: StateFlow<EngineSessionState> = _sessionState.asStateFlow()
+
+    fun getCurrentLensId(): String? = currentProfile?.id
 
     private suspend fun getProvider(): ProcessCameraProvider = withContext(Dispatchers.Main) {
         cameraProvider ?: suspendCancellableProvider().also { cameraProvider = it }
@@ -72,13 +80,23 @@ class CameraXEngine(
         return deferred.await()
     }
 
+    suspend fun isCameraAvailableInCameraX(cameraId: String): Boolean {
+        val provider = runCatching { getProvider() }.getOrNull() ?: return false
+        return withContext(Dispatchers.Main) {
+            provider.availableCameraInfos.any { info ->
+                runCatching { Camera2CameraInfo.from(info).cameraId == cameraId }.getOrDefault(false)
+            }
+        }
+    }
+
     suspend fun openLens(
         profile: CameraLensProfile,
         previewView: PreviewView,
         lifecycleOwner: LifecycleOwner,
-        controls: ManualControlsState
+        controls: ManualControlsState,
+        previouslyActiveId: String? = null
     ): Boolean = switchMutex.withLock {
-        val prevId = currentProfile?.id
+        val prevId = currentProfile?.id ?: previouslyActiveId
         SingleLogFileWriter.lastActiveEngine = EngineMode.CAMERAX
         SingleLogFileWriter.lastActiveCameraId = profile.id
         SingleLogFileWriter.lastSessionPhase = "CAMX_BIND_START"
@@ -89,22 +107,46 @@ class CameraXEngine(
             _sessionState.value = EngineSessionState.Failed(profile.id, EngineMode.CAMERAX, event)
         }.getOrNull() ?: return@withLock false
 
-        withContext(Dispatchers.Main) {
+        withContext(Dispatchers.Main + NonCancellable) {
+            detachObserverLocked()
             runCatching { provider.unbindAll() }
             activeCamera = null
             activeImageCapture = null
         }
 
         if (prevId != null && profile.resourceCost >= 98) {
-            // CameraX unbindAll releases CameraDevice asynchronously; margin avoids ERROR_MAX_CAMERAS_IN_USE
-            delay(350)
+            availabilityTracker.awaitAvailable(prevId, 1800L)
+            delay(200)
+        }
+        if (!availabilityTracker.isAvailable(profile.id)) {
+            availabilityTracker.awaitAvailable(profile.id, 1500L)
+        }
+
+        val exposedIds = withContext(Dispatchers.Main) {
+            provider.availableCameraInfos.mapNotNull { info ->
+                runCatching { Camera2CameraInfo.from(info).cameraId }.getOrNull()
+            }
+        }
+        if (profile.id !in exposedIds) {
+            val event = SingleLogFileWriter.logEvent(
+                severity = DiagnosticSeverity.WARN,
+                title = "Capteur ID ${profile.id} masqué pour CameraX",
+                symptom = "ProcessCameraProvider.availableCameraInfos ne contient que $exposedIds",
+                directCause = "Sur Tucana, le HAL n'expose pas certains capteurs auxiliaires/logiques (dont ID 5 ov08a10) dans CameraManager.cameraIdList standard de CameraX.",
+                nestedCauses = listOf("Sans cette vérification, CameraSelector.select() lève IllegalArgumentException: No available camera can be found."),
+                remediation = "Bascule automatique vers Camera2 Direct qui ouvre l'ID ${profile.id} directement.",
+                engine = EngineMode.CAMERAX,
+                cameraId = profile.id
+            )
+            _sessionState.value = EngineSessionState.Failed(profile.id, EngineMode.CAMERAX, event)
+            return@withLock false
         }
 
         val selector = CameraSelector.Builder()
             .addCameraFilter(
                 CameraFilter { cameraInfos ->
                     cameraInfos.filter { info ->
-                        Camera2CameraInfo.from(info).cameraId == profile.id
+                        runCatching { Camera2CameraInfo.from(info).cameraId == profile.id }.getOrDefault(false)
                     }
                 }
             )
@@ -116,7 +158,6 @@ class CameraXEngine(
             )
             .build()
 
-        // 3-tier CameraX bind ladder
         for (tier in 0..2) {
             SingleLogFileWriter.lastSessionPhase = "CAMX_BIND_TIER_$tier"
             val previewBuilder = Preview.Builder()
@@ -146,6 +187,7 @@ class CameraXEngine(
 
             val bindResult = withContext(Dispatchers.Main) {
                 runCatching {
+                    detachObserverLocked()
                     provider.unbindAll()
                     provider.bindToLifecycle(lifecycleOwner, selector, *useCases)
                 }
@@ -158,12 +200,18 @@ class CameraXEngine(
                 activeImageCapture = imageCapture
 
                 withContext(Dispatchers.Main) {
-                    boundCamera.cameraInfo.cameraState.observe(lifecycleOwner) { state ->
+                    val liveData = boundCamera.cameraInfo.cameraState
+                    val observer = Observer<CameraState> { state ->
+                        if (activeCamera !== boundCamera) return@Observer
                         state.error?.let { err ->
                             val event = CausalFailureAnalyzer.analyzeCameraXFailure(null, err.code, profile, tier)
                             _sessionState.value = EngineSessionState.Failed(profile.id, EngineMode.CAMERAX, event)
                         }
                     }
+                    observedStateLiveData = liveData
+                    observedStateObserver = observer
+                    liveData.observe(lifecycleOwner, observer)
+
                     if (profile.supportsFlash) {
                         boundCamera.cameraControl.enableTorch(controls.torchEnabled)
                     }
@@ -253,11 +301,13 @@ class CameraXEngine(
         val cam = activeCamera ?: return
         val prof = currentProfile ?: return
         if (prof.supportsFlash) {
-            cam.cameraControl.enableTorch(controls.torchEnabled)
+            runCatching { cam.cameraControl.enableTorch(controls.torchEnabled) }
         }
-        cam.cameraControl.setZoomRatio(
-            controls.zoomRatio.coerceIn(1f, prof.maxDigitalZoom.coerceAtLeast(1f))
-        )
+        runCatching {
+            cam.cameraControl.setZoomRatio(
+                controls.zoomRatio.coerceIn(1f, prof.maxDigitalZoom.coerceAtLeast(1f))
+            )
+        }
     }
 
     suspend fun capturePhoto(): Uri? = switchMutex.withLock {
@@ -286,12 +336,12 @@ class CameraXEngine(
                 override fun onImageSaved(outputFileResults: ImageCapture.OutputFileResults) {
                     val bytes = bufferStream.toByteArray()
                     val uri = MediaSaver.saveJpegBytes(context, bytes, prof.id, prof.displayShort)
-                    deferred.complete(uri)
+                    if (!deferred.isCompleted) deferred.complete(uri)
                 }
 
                 override fun onError(exception: ImageCaptureException) {
                     CausalFailureAnalyzer.analyzeCameraXFailure(exception, exception.imageCaptureError, prof, -1)
-                    deferred.complete(null)
+                    if (!deferred.isCompleted) deferred.complete(null)
                 }
             }
         )
@@ -299,11 +349,27 @@ class CameraXEngine(
     }
 
     suspend fun release() = switchMutex.withLock {
-        withContext(Dispatchers.Main) {
+        val prevId = currentProfile?.id
+        withContext(Dispatchers.Main + NonCancellable) {
+            detachObserverLocked()
             runCatching { cameraProvider?.unbindAll() }
             activeCamera = null
             activeImageCapture = null
         }
+        currentProfile = null
         _sessionState.value = EngineSessionState.Idle
+        if (prevId != null) {
+            availabilityTracker.awaitAvailable(prevId, 1600L)
+        }
+    }
+
+    private fun detachObserverLocked() {
+        val ld = observedStateLiveData
+        val obs = observedStateObserver
+        if (ld != null && obs != null) {
+            runCatching { ld.removeObserver(obs) }
+        }
+        observedStateLiveData = null
+        observedStateObserver = null
     }
 }

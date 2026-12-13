@@ -129,7 +129,7 @@ fun OpticaApp(
                 Lifecycle.Event.ON_RESUME -> {
                     viewModel.refreshStorageAfterPermissionChange()
                     if (hasCameraPermission) {
-                        viewModel.openSelectedLens()
+                        viewModel.resumeCameraIfNeeded()
                     }
                 }
                 Lifecycle.Event.ON_PAUSE -> {
@@ -246,6 +246,7 @@ fun OpticaApp(
                 onRunAllLensesSweep = viewModel::runAllLensesDiagnosticSweep,
                 onRequestStoragePermission = requestAllFilesAccess,
                 onAttachCamera2Surface = viewModel::attachCamera2Surface,
+                onDeferSurfaceTextureRelease = viewModel::deferCamera2SurfaceRelease,
                 onAttachCameraXView = viewModel::attachCameraXView,
                 onDismissToast = viewModel::clearStatusToast
             )

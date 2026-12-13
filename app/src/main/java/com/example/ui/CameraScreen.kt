@@ -135,6 +135,7 @@ fun CameraScreen(
     onRunAllLensesSweep: () -> Unit,
     onRequestStoragePermission: () -> Unit,
     onAttachCamera2Surface: (TextureView, Int) -> Unit,
+    onDeferSurfaceTextureRelease: (SurfaceTexture) -> Unit,
     onAttachCameraXView: (PreviewView, androidx.lifecycle.LifecycleOwner) -> Unit,
     onDismissToast: () -> Unit
 ) {
@@ -192,7 +193,7 @@ fun CameraScreen(
                                     width: Int,
                                     height: Int
                                 ) {
-                                    val rot = display?.rotation ?: 0
+                                    val rot = runCatching { display?.rotation }.getOrNull() ?: 0
                                     onAttachCamera2Surface(this@apply, rot)
                                 }
 
@@ -200,20 +201,15 @@ fun CameraScreen(
                                     surface: SurfaceTexture,
                                     width: Int,
                                     height: Int
-                                ) {
-                                    val rot = display?.rotation ?: 0
-                                    onAttachCamera2Surface(this@apply, rot)
+                                ) = Unit
+
+                                override fun onSurfaceTextureDestroyed(surface: SurfaceTexture): Boolean {
+                                    onDeferSurfaceTextureRelease(surface)
+                                    return false
                                 }
 
-                                override fun onSurfaceTextureDestroyed(surface: SurfaceTexture): Boolean = true
                                 override fun onSurfaceTextureUpdated(surface: SurfaceTexture) = Unit
                             }
-                        }
-                    },
-                    update = { tv ->
-                        if (tv.isAvailable) {
-                            val rot = tv.display?.rotation ?: 0
-                            onAttachCamera2Surface(tv, rot)
                         }
                     }
                 )
@@ -230,9 +226,6 @@ fun CameraScreen(
                             implementationMode = PreviewView.ImplementationMode.COMPATIBLE
                             post { onAttachCameraXView(this, lifecycleOwner) }
                         }
-                    },
-                    update = { pv ->
-                        pv.post { onAttachCameraXView(pv, lifecycleOwner) }
                     }
                 )
             }

@@ -1,6 +1,7 @@
 package com.example.viewmodel
 
 import android.app.Application
+import android.graphics.SurfaceTexture
 import android.view.Surface
 import android.view.TextureView
 import androidx.camera.view.PreviewView
@@ -10,6 +11,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.ai.AiAnalysisUiState
 import com.example.ai.HalAiAnalyzerRepository
 import com.example.camera.Camera2Engine
+import com.example.camera.CameraHalAvailabilityTracker
 import com.example.camera.CameraXEngine
 import com.example.camera.EngineSessionState
 import com.example.camera.LiveTelemetry
@@ -34,7 +36,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicLong
 
 enum class OpticaScreen {
     CAMERA,
@@ -44,9 +50,14 @@ enum class OpticaScreen {
 class CameraViewModel(application: Application) : AndroidViewModel(application) {
 
     private val appContext = application.applicationContext
-    private val camera2Engine = Camera2Engine(appContext)
-    private val cameraXEngine = CameraXEngine(appContext)
+    private val availabilityTracker = CameraHalAvailabilityTracker(appContext)
+    private val camera2Engine = Camera2Engine(appContext, availabilityTracker)
+    private val cameraXEngine = CameraXEngine(appContext, availabilityTracker)
     private val aiRepository = HalAiAnalyzerRepository()
+
+    private val engineOpMutex = Mutex()
+    private val desiredRequestVersion = AtomicLong(0L)
+    private val isCapturingPhoto = AtomicBoolean(false)
 
     private val _currentScreen = MutableStateFlow(OpticaScreen.CAMERA)
     val currentScreen: StateFlow<OpticaScreen> = _currentScreen.asStateFlow()
@@ -111,7 +122,6 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
     private var boundLifecycleOwner: LifecycleOwner? = null
     private var displayRotation: Int = Surface.ROTATION_0
 
-    private var openJob: Job? = null
     private var aiJob: Job? = null
     private var hasInitializedHardware = false
 
@@ -150,7 +160,9 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
             refreshLogPreviewText()
 
             withContext(Dispatchers.Main) {
-                openSelectedLens()
+                if (_currentScreen.value == OpticaScreen.CAMERA) {
+                    scheduleOpenSelectedLens(onlyIfNotActive = true)
+                }
             }
         }
     }
@@ -162,88 +174,212 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    fun deferCamera2SurfaceRelease(surfaceTexture: SurfaceTexture) {
+        if (boundTextureView?.surfaceTexture === surfaceTexture) {
+            boundTextureView = null
+        }
+        camera2Engine.deferSurfaceTextureRelease(surfaceTexture)
+    }
+
     fun attachCamera2Surface(textureView: TextureView, rotation: Int) {
+        val viewChanged = boundTextureView !== textureView
         boundTextureView = textureView
         displayRotation = rotation
-        if (_engineMode.value == EngineMode.CAMERA2 && _lenses.value.isNotEmpty()) {
-            openSelectedLens()
+        if (_engineMode.value == EngineMode.CAMERA2 &&
+            _currentScreen.value == OpticaScreen.CAMERA &&
+            _lenses.value.isNotEmpty()
+        ) {
+            scheduleOpenSelectedLens(onlyIfNotActive = !viewChanged)
         }
     }
 
     fun attachCameraXView(previewView: PreviewView, lifecycleOwner: LifecycleOwner) {
+        val viewChanged = boundPreviewView !== previewView || boundLifecycleOwner !== lifecycleOwner
         boundPreviewView = previewView
         boundLifecycleOwner = lifecycleOwner
-        if (_engineMode.value == EngineMode.CAMERAX && _lenses.value.isNotEmpty()) {
-            openSelectedLens()
+        if (_engineMode.value == EngineMode.CAMERAX &&
+            _currentScreen.value == OpticaScreen.CAMERA &&
+            _lenses.value.isNotEmpty()
+        ) {
+            scheduleOpenSelectedLens(onlyIfNotActive = !viewChanged)
         }
     }
 
     fun selectLens(lensId: String) {
         if (_isSweepingAll.value) return
-        if (_selectedLensId.value == lensId && sessionState.value is EngineSessionState.Active) return
+        val activeState = sessionState.value
+        if (_selectedLensId.value == lensId &&
+            activeState is EngineSessionState.Active &&
+            activeState.info.lensId == lensId
+        ) {
+            return
+        }
         _selectedLensId.value = lensId
-        // Reset zoom to 1x and RAW flag when switching to a lens without RAW
         val profile = _lenses.value.firstOrNull { it.id == lensId }
         _controls.value = _controls.value.copy(
             zoomRatio = 1f,
             captureRawIfSupported = _controls.value.captureRawIfSupported && (profile?.hasRawCapability == true),
             torchEnabled = false
         )
-        openSelectedLens()
+        scheduleOpenSelectedLens(onlyIfNotActive = false)
     }
 
     fun toggleEngineMode(targetMode: EngineMode? = null) {
         if (_isSweepingAll.value) return
         val next = targetMode ?: if (_engineMode.value == EngineMode.CAMERA2) EngineMode.CAMERAX else EngineMode.CAMERA2
         if (next == _engineMode.value) return
-        _engineMode.value = next
-        SingleLogFileWriter.logEvent(
-            severity = DiagnosticSeverity.INFO,
-            title = "Bascule Moteur -> ${next.shortLabel}",
-            symptom = "Changement de moteur sur l'objectif ID ${_selectedLensId.value}",
-            directCause = "Action utilisateur pour comparer Camera2 vs CameraX.",
-            engine = next,
-            cameraId = _selectedLensId.value
-        )
-        openSelectedLens()
+
+        val targetVersion = desiredRequestVersion.incrementAndGet()
+        viewModelScope.launch {
+            engineOpMutex.withLock {
+                if (desiredRequestVersion.get() != targetVersion) return@withLock
+
+                val lensId = _selectedLensId.value
+                if (next == EngineMode.CAMERAX && !cameraXEngine.isCameraAvailableInCameraX(lensId)) {
+                    SingleLogFileWriter.logEvent(
+                        severity = DiagnosticSeverity.WARN,
+                        title = "Bascule CAMX bloquée sur capteur masqué ID $lensId",
+                        symptom = "ID $lensId absent de CameraX availableCameraInfos",
+                        directCause = "Sur Tucana, les capteurs auxiliaires cachés (ex: ID 5 ov08a10 5x) ne sont accessibles qu'en Camera2.",
+                        remediation = "Maintien en mode CAM2 pour cet objectif.",
+                        engine = EngineMode.CAMERAX,
+                        cameraId = lensId
+                    )
+                    _statusToast.value = "ID $lensId masqué pour CameraX — conservé en CAM2"
+                    return@withLock
+                }
+
+                // Always release the outgoing engine BEFORE changing _engineMode so Compose never
+                // tears down TextureView or PreviewView while a HAL stream is still running.
+                if (_engineMode.value == EngineMode.CAMERA2) {
+                    camera2Engine.release()
+                    boundTextureView = null
+                } else {
+                    cameraXEngine.release()
+                    boundPreviewView = null
+                }
+
+                SingleLogFileWriter.logEvent(
+                    severity = DiagnosticSeverity.INFO,
+                    title = "Bascule Moteur -> ${next.shortLabel}",
+                    symptom = "Changement de moteur sur l'objectif ID $lensId",
+                    directCause = "Action utilisateur pour comparer Camera2 vs CameraX.",
+                    engine = next,
+                    cameraId = lensId
+                )
+                _engineMode.value = next
+            }
+        }
     }
 
     fun openSelectedLens() {
-        val profile = _lenses.value.firstOrNull { it.id == _selectedLensId.value } ?: return
-        openJob?.cancel()
-        openJob = viewModelScope.launch {
-            updateBadge(profile.id, LensTestBadge.PROBING)
-            val mode = _engineMode.value
-            val success: Boolean = if (mode == EngineMode.CAMERA2) {
-                cameraXEngine.release()
-                val tv = boundTextureView
-                if (tv == null || !tv.isAvailable) {
-                    false
-                } else {
-                    camera2Engine.openLens(profile, tv, _controls.value, _systemAudit.value, displayRotation)
-                }
-            } else {
-                camera2Engine.release()
-                val pv = boundPreviewView
-                val lo = boundLifecycleOwner
-                if (pv == null || lo == null) {
-                    false
-                } else {
-                    cameraXEngine.openLens(profile, pv, lo, _controls.value)
-                }
-            }
+        scheduleOpenSelectedLens(onlyIfNotActive = false)
+    }
 
-            if (success) {
-                val activeState = sessionState.value
-                val badge = if (activeState is EngineSessionState.Active && activeState.info.fallbackTier > 0) {
-                    LensTestBadge.FALLBACK_ACTIVE
-                } else {
-                    LensTestBadge.WORKING
-                }
-                updateBadge(profile.id, badge)
-            } else if (boundTextureView?.isAvailable == true || _engineMode.value == EngineMode.CAMERAX) {
-                updateBadge(profile.id, LensTestBadge.FAILED)
+    fun resumeCameraIfNeeded() {
+        if (_currentScreen.value == OpticaScreen.CAMERA && _lenses.value.isNotEmpty()) {
+            scheduleOpenSelectedLens(onlyIfNotActive = true)
+        }
+    }
+
+    private fun scheduleOpenSelectedLens(onlyIfNotActive: Boolean) {
+        if (_isSweepingAll.value) return
+        val targetVersion = desiredRequestVersion.incrementAndGet()
+        viewModelScope.launch {
+            engineOpMutex.withLock {
+                if (desiredRequestVersion.get() != targetVersion) return@withLock
+                performOpenCurrentSelectionLocked(onlyIfNotActive = onlyIfNotActive)
             }
+        }
+    }
+
+    private suspend fun performOpenCurrentSelectionLocked(onlyIfNotActive: Boolean) {
+        if (_currentScreen.value != OpticaScreen.CAMERA) return
+        val profile = _lenses.value.firstOrNull { it.id == _selectedLensId.value } ?: return
+        val mode = _engineMode.value
+
+        if (onlyIfNotActive) {
+            val currentActive = if (mode == EngineMode.CAMERA2) {
+                camera2Engine.sessionState.value
+            } else {
+                cameraXEngine.sessionState.value
+            }
+            if (currentActive is EngineSessionState.Active && currentActive.info.lensId == profile.id) {
+                return
+            }
+        }
+
+        if (mode == EngineMode.CAMERAX && !cameraXEngine.isCameraAvailableInCameraX(profile.id)) {
+            val prevCamXId = cameraXEngine.getCurrentLensId()
+            cameraXEngine.release()
+            boundPreviewView = null
+            SingleLogFileWriter.logEvent(
+                severity = DiagnosticSeverity.INFO,
+                title = "Bascule auto CAMX -> CAM2 sur ID ${profile.id}",
+                symptom = "Capteur ${profile.displayShort} (ID ${profile.id}) non exposé à CameraX.",
+                directCause = "HAL CamX Tucana n'expose ce capteur aux qu'aux appels directs Camera2.",
+                nestedCauses = listOfNotNull(prevCamXId?.let { "Capteur CameraX précédent ID $it libéré proprement." }),
+                engine = EngineMode.CAMERA2,
+                cameraId = profile.id
+            )
+            _statusToast.value = "ID ${profile.id} (${profile.displayShort}) masqué pour CameraX → bascule CAM2"
+            _engineMode.value = EngineMode.CAMERA2
+            return
+        }
+
+        updateBadge(profile.id, LensTestBadge.PROBING)
+        val success: Boolean = if (mode == EngineMode.CAMERA2) {
+            val prevCamXId = cameraXEngine.getCurrentLensId()
+            if (prevCamXId != null) {
+                cameraXEngine.release()
+                boundPreviewView = null
+            }
+            val tv = boundTextureView
+            if (tv == null || !tv.isAvailable) {
+                false
+            } else {
+                camera2Engine.openLens(
+                    profile = profile,
+                    textureView = tv,
+                    controls = _controls.value,
+                    audit = _systemAudit.value,
+                    displayRotation = displayRotation,
+                    previouslyActiveId = prevCamXId
+                )
+            }
+        } else {
+            val prevCam2Id = camera2Engine.getCurrentLensId()
+            if (prevCam2Id != null) {
+                camera2Engine.release()
+                boundTextureView = null
+            }
+            val pv = boundPreviewView
+            val lo = boundLifecycleOwner
+            if (pv == null || lo == null) {
+                false
+            } else {
+                cameraXEngine.openLens(
+                    profile = profile,
+                    previewView = pv,
+                    lifecycleOwner = lo,
+                    controls = _controls.value,
+                    previouslyActiveId = prevCam2Id
+                )
+            }
+        }
+
+        if (success) {
+            val activeState = if (mode == EngineMode.CAMERA2) camera2Engine.sessionState.value else cameraXEngine.sessionState.value
+            val badge = if (activeState is EngineSessionState.Active && activeState.info.fallbackTier > 0) {
+                LensTestBadge.FALLBACK_ACTIVE
+            } else {
+                LensTestBadge.WORKING
+            }
+            updateBadge(profile.id, badge)
+        } else if ((mode == EngineMode.CAMERA2 && boundTextureView?.isAvailable == true) ||
+            (mode == EngineMode.CAMERAX && boundPreviewView != null)
+        ) {
+            updateBadge(profile.id, LensTestBadge.FAILED)
         }
     }
 
@@ -252,75 +388,88 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
         val allLenses = _lenses.value
         if (allLenses.isEmpty()) return
 
-        // Prioritize physical Tucana lenses 0, 2, 5, 3, 4, 1
         val priorityIds = listOf("0", "2", "5", "3", "4", "1")
         val targets = priorityIds.mapNotNull { pid -> allLenses.firstOrNull { it.id == pid } }
             .ifEmpty { allLenses.take(6) }
         val originalId = _selectedLensId.value
 
-        openJob?.cancel()
-        openJob = viewModelScope.launch {
-            _isSweepingAll.value = true
-            val mode = _engineMode.value
-            SingleLogFileWriter.appendRawSection(
-                "SWEEP_MULTI_OBJECTIFS_${mode.shortLabel}",
-                "Démarrage du test séquentiel sur ${targets.size} objectifs (${targets.joinToString { "${it.displayShort}(${it.id})" }})"
-            )
+        desiredRequestVersion.incrementAndGet()
+        viewModelScope.launch {
+            engineOpMutex.withLock {
+                _isSweepingAll.value = true
+                try {
+                    val mode = _engineMode.value
+                    SingleLogFileWriter.appendRawSection(
+                        "SWEEP_MULTI_OBJECTIFS_${mode.shortLabel}",
+                        "Démarrage du test séquentiel sur ${targets.size} objectifs (${targets.joinToString { "${it.displayShort}(${it.id})" }})"
+                    )
 
-            val summaryLines = mutableListOf<String>()
-            for (lens in targets) {
-                _selectedLensId.value = lens.id
-                updateBadge(lens.id, LensTestBadge.PROBING)
-                val ok = if (mode == EngineMode.CAMERA2) {
-                    cameraXEngine.release()
-                    val tv = boundTextureView
-                    if (tv != null && tv.isAvailable) {
-                        camera2Engine.openLens(lens, tv, _controls.value, _systemAudit.value, displayRotation)
-                    } else false
-                } else {
-                    camera2Engine.release()
-                    val pv = boundPreviewView
-                    val lo = boundLifecycleOwner
-                    if (pv != null && lo != null) {
-                        cameraXEngine.openLens(lens, pv, lo, _controls.value)
-                    } else false
-                }
+                    val summaryLines = mutableListOf<String>()
+                    for (lens in targets) {
+                        if (_currentScreen.value != OpticaScreen.CAMERA) break
+                        _selectedLensId.value = lens.id
+                        updateBadge(lens.id, LensTestBadge.PROBING)
 
-                val st = if (mode == EngineMode.CAMERA2) camera2Engine.sessionState.value else cameraXEngine.sessionState.value
-                val badge = when {
-                    !ok -> LensTestBadge.FAILED
-                    st is EngineSessionState.Active && st.info.fallbackTier > 0 -> LensTestBadge.FALLBACK_ACTIVE
-                    else -> LensTestBadge.WORKING
+                        val ok = if (mode == EngineMode.CAMERA2) {
+                            val prevCamX = cameraXEngine.getCurrentLensId()
+                            if (prevCamX != null) cameraXEngine.release()
+                            val tv = boundTextureView
+                            if (tv != null && tv.isAvailable) {
+                                camera2Engine.openLens(lens, tv, _controls.value, _systemAudit.value, displayRotation, prevCamX)
+                            } else false
+                        } else {
+                            val prevCam2 = camera2Engine.getCurrentLensId()
+                            if (prevCam2 != null) camera2Engine.release()
+                            val pv = boundPreviewView
+                            val lo = boundLifecycleOwner
+                            if (pv != null && lo != null) {
+                                cameraXEngine.openLens(lens, pv, lo, _controls.value, prevCam2)
+                            } else false
+                        }
+
+                        val st = if (mode == EngineMode.CAMERA2) camera2Engine.sessionState.value else cameraXEngine.sessionState.value
+                        val badge = when {
+                            !ok -> LensTestBadge.FAILED
+                            st is EngineSessionState.Active && st.info.fallbackTier > 0 -> LensTestBadge.FALLBACK_ACTIVE
+                            else -> LensTestBadge.WORKING
+                        }
+                        updateBadge(lens.id, badge)
+                        val detail = when {
+                            st is EngineSessionState.Active -> "OK (Palier ${st.info.fallbackTier}: ${st.info.activeSurfaceDesc})"
+                            st is EngineSessionState.Failed -> "ÉCHEC (${st.report.directCause})"
+                            else -> "INDÉTERMINÉ"
+                        }
+                        summaryLines.add("ID=${lens.id} [${lens.displayShort} / ${lens.sensorName}] -> $detail")
+                        delay(350)
+                    }
+
+                    SingleLogFileWriter.appendRawSection("BILAN_SWEEP_${mode.shortLabel}", summaryLines.joinToString("\n"))
+                    _statusToast.value = "Test terminé : ${summaryLines.count { "-> OK" in it }}/${targets.size} objectifs actifs"
+                    _selectedLensId.value = originalId
+                } finally {
+                    _isSweepingAll.value = false
                 }
-                updateBadge(lens.id, badge)
-                val detail = if (st is EngineSessionState.Active) {
-                    "OK (Palier ${st.info.fallbackTier}: ${st.info.activeSurfaceDesc})"
-                } else if (st is EngineSessionState.Failed) {
-                    "ÉCHEC (${st.report.directCause})"
-                } else "INDÉTERMINÉ"
-                summaryLines.add("ID=${lens.id} [${lens.displayShort} / ${lens.sensorName}] -> $detail")
-                delay(450)
+                performOpenCurrentSelectionLocked(onlyIfNotActive = false)
             }
-
-            SingleLogFileWriter.appendRawSection("BILAN_SWEEP_${mode.shortLabel}", summaryLines.joinToString("\n"))
-            _isSweepingAll.value = false
-            _statusToast.value = "Test terminé : ${summaryLines.count { "-> OK" in it }}/${targets.size} objectifs actifs"
-            _selectedLensId.value = originalId
-            openSelectedLens()
         }
     }
 
     fun capturePhoto(rotationDegrees: Int = 0) {
+        if (!isCapturingPhoto.compareAndSet(false, true)) return
         viewModelScope.launch {
-            val uri = if (_engineMode.value == EngineMode.CAMERA2) {
-                camera2Engine.captureStillPhoto(rotationDegrees)
-            } else {
-                cameraXEngine.capturePhoto()
-            }
-            _statusToast.value = if (uri != null) {
-                "Photo enregistrée dans Pictures/OPTICA"
-            } else {
-                "Échec capture (voir console HAL)"
+            try {
+                val uri = if (_engineMode.value == EngineMode.CAMERA2) {
+                    camera2Engine.captureStillPhoto(rotationDegrees)
+                } else {
+                    cameraXEngine.capturePhoto()
+                }
+                _statusToast.value = if (uri != null) {
+                    "Photo enregistrée dans Pictures/OPTICA"
+                } else {
+                    "Échec capture (voir console HAL)"
+                }
+            } finally {
+                isCapturingPhoto.set(false)
             }
         }
     }
@@ -356,9 +505,21 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun setScreen(screen: OpticaScreen) {
-        _currentScreen.value = screen
+        if (screen == _currentScreen.value) return
         if (screen == OpticaScreen.DIAGNOSTICS) {
-            refreshLogPreviewText()
+            desiredRequestVersion.incrementAndGet()
+            viewModelScope.launch {
+                engineOpMutex.withLock {
+                    camera2Engine.release()
+                    cameraXEngine.release()
+                    boundTextureView = null
+                    boundPreviewView = null
+                    _currentScreen.value = OpticaScreen.DIAGNOSTICS
+                    refreshLogPreviewText()
+                }
+            }
+        } else {
+            _currentScreen.value = OpticaScreen.CAMERA
         }
     }
 
@@ -419,10 +580,12 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun releaseCamerasOnPause() {
-        openJob?.cancel()
+        desiredRequestVersion.incrementAndGet()
         viewModelScope.launch {
-            camera2Engine.release()
-            cameraXEngine.release()
+            engineOpMutex.withLock {
+                camera2Engine.release()
+                cameraXEngine.release()
+            }
         }
     }
 
@@ -432,9 +595,13 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
 
     override fun onCleared() {
         super.onCleared()
+        desiredRequestVersion.incrementAndGet()
+        availabilityTracker.unregister()
         viewModelScope.launch {
-            camera2Engine.release()
-            cameraXEngine.release()
+            engineOpMutex.withLock {
+                camera2Engine.release()
+                cameraXEngine.release()
+            }
         }
     }
 }
