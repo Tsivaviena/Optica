@@ -245,8 +245,8 @@ fun OpticaApp(
                 onOpenDiagnostics = { viewModel.setScreen(OpticaScreen.DIAGNOSTICS) },
                 onRunAllLensesSweep = viewModel::runAllLensesDiagnosticSweep,
                 onRequestStoragePermission = requestAllFilesAccess,
-                onAttachCamera2Surface = viewModel::attachCamera2Surface,
-                onDetachCamera2Surface = viewModel::detachCamera2Surface,
+                onAttachCamera2TextureView = viewModel::attachCamera2TextureView,
+                onDetachCamera2TextureView = viewModel::detachCamera2TextureView,
                 onAttachCameraXView = viewModel::attachCameraXView,
                 onDismissToast = viewModel::clearStatusToast
             )

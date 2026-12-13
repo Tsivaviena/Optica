@@ -1,8 +1,8 @@
 package com.example.ui
 
+import android.graphics.SurfaceTexture
 import android.hardware.camera2.CameraMetadata
-import android.view.SurfaceHolder
-import android.view.SurfaceView
+import android.view.TextureView
 import android.view.ViewGroup
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -137,8 +137,8 @@ fun CameraScreen(
     onOpenDiagnostics: () -> Unit,
     onRunAllLensesSweep: () -> Unit,
     onRequestStoragePermission: () -> Unit,
-    onAttachCamera2Surface: (SurfaceView, Int) -> Unit,
-    onDetachCamera2Surface: (SurfaceView) -> Unit,
+    onAttachCamera2TextureView: (TextureView, Int) -> Unit,
+    onDetachCamera2TextureView: (TextureView) -> Unit,
     onAttachCameraXView: (PreviewView, androidx.lifecycle.LifecycleOwner) -> Unit,
     onDismissToast: () -> Unit
 ) {
@@ -201,31 +201,37 @@ fun CameraScreen(
                         .then(if (isLandscapeContainer) Modifier.fillMaxHeight() else Modifier.fillMaxWidth())
                         .aspectRatio(targetAspect),
                     factory = { ctx ->
-                        SurfaceView(ctx).apply {
+                        TextureView(ctx).apply {
                             layoutParams = ViewGroup.LayoutParams(
                                 ViewGroup.LayoutParams.MATCH_PARENT,
                                 ViewGroup.LayoutParams.MATCH_PARENT
                             )
-                            holder.addCallback(object : SurfaceHolder.Callback {
-                                override fun surfaceCreated(holder: SurfaceHolder) {
-                                    val rot = runCatching { display?.rotation }.getOrNull() ?: 0
-                                    onAttachCamera2Surface(this@apply, rot)
-                                }
-
-                                override fun surfaceChanged(
-                                    holder: SurfaceHolder,
-                                    format: Int,
+                            surfaceTextureListener = object : TextureView.SurfaceTextureListener {
+                                override fun onSurfaceTextureAvailable(
+                                    surface: SurfaceTexture,
                                     width: Int,
                                     height: Int
                                 ) {
                                     val rot = runCatching { display?.rotation }.getOrNull() ?: 0
-                                    onAttachCamera2Surface(this@apply, rot)
+                                    onAttachCamera2TextureView(this@apply, rot)
                                 }
 
-                                override fun surfaceDestroyed(holder: SurfaceHolder) {
-                                    onDetachCamera2Surface(this@apply)
+                                override fun onSurfaceTextureSizeChanged(
+                                    surface: SurfaceTexture,
+                                    width: Int,
+                                    height: Int
+                                ) {
+                                    val rot = runCatching { display?.rotation }.getOrNull() ?: 0
+                                    onAttachCamera2TextureView(this@apply, rot)
                                 }
-                            })
+
+                                override fun onSurfaceTextureDestroyed(surface: SurfaceTexture): Boolean {
+                                    onDetachCamera2TextureView(this@apply)
+                                    return true
+                                }
+
+                                override fun onSurfaceTextureUpdated(surface: SurfaceTexture) = Unit
+                            }
                         }
                     }
                 )

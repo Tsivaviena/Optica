@@ -2,7 +2,7 @@ package com.example.viewmodel
 
 import android.app.Application
 import android.view.Surface
-import android.view.SurfaceView
+import android.view.TextureView
 import androidx.camera.view.PreviewView
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LifecycleOwner
@@ -61,6 +61,7 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
     private val desiredRequestVersion = AtomicLong(0L)
     private var activeEngineJob: Job? = null
     private val autoFallbackAttemptedLensIds = mutableSetOf<String>()
+    private val failedSessionKeys = mutableSetOf<String>()
     private val isCapturingPhoto = AtomicBoolean(false)
 
     private fun cancelPendingEngineWork(): Long {
@@ -127,7 +128,7 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
         if (mode == EngineMode.CAMERA2) s2 else sx
     }.stateIn(viewModelScope, SharingStarted.Eagerly, EngineSessionState.Idle)
 
-    private var boundSurfaceView: SurfaceView? = null
+    private var boundTextureView: TextureView? = null
     private var boundPreviewView: PreviewView? = null
     private var boundLifecycleOwner: LifecycleOwner? = null
     private var displayRotation: Int = Surface.ROTATION_0
@@ -191,15 +192,15 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    fun detachCamera2Surface(surfaceView: SurfaceView) {
-        camera2Engine.onSurfaceDestroyedBlocking(surfaceView)
-        if (boundSurfaceView === surfaceView) {
-            boundSurfaceView = null
+    fun detachCamera2TextureView(textureView: TextureView) {
+        camera2Engine.onTextureDestroyedBlocking(textureView)
+        if (boundTextureView === textureView) {
+            boundTextureView = null
             if (_engineMode.value == EngineMode.CAMERA2) {
                 cancelPendingEngineWork()
                 activeEngineJob = viewModelScope.launch(Dispatchers.IO) {
                     engineOpMutex.withLock {
-                        if (boundSurfaceView == null && _engineMode.value == EngineMode.CAMERA2) {
+                        if (boundTextureView == null && _engineMode.value == EngineMode.CAMERA2) {
                             camera2Engine.release()
                         }
                     }
@@ -208,10 +209,10 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    fun attachCamera2Surface(surfaceView: SurfaceView, rotation: Int) {
-        if (!surfaceView.holder.surface.isValid) return
-        val viewChanged = boundSurfaceView !== surfaceView
-        boundSurfaceView = surfaceView
+    fun attachCamera2TextureView(textureView: TextureView, rotation: Int) {
+        if (!textureView.isAvailable) return
+        val viewChanged = boundTextureView !== textureView
+        boundTextureView = textureView
         displayRotation = rotation
         if (!viewChanged &&
             _engineMode.value == EngineMode.CAMERA2 &&
@@ -249,6 +250,7 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
             return
         }
         autoFallbackAttemptedLensIds.remove(lensId)
+        failedSessionKeys.remove("${_engineMode.value.name}:$lensId")
         SingleLogFileWriter.logBreadcrumb("UI_SELECT_LENS", "Sélection objectif ID=$lensId", _engineMode.value, lensId)
         _selectedLensId.value = lensId
         val profile = _lenses.value.firstOrNull { it.id == lensId }
@@ -267,6 +269,7 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
 
         val lensIdSnapshot = _selectedLensId.value
         autoFallbackAttemptedLensIds.remove(lensIdSnapshot)
+        failedSessionKeys.remove("${next.name}:$lensIdSnapshot")
         SingleLogFileWriter.logBreadcrumb("UI_SWITCH_ENGINE", "Bascule moteur vers ${next.shortLabel}", next, lensIdSnapshot)
         val targetVersion = cancelPendingEngineWork()
         activeEngineJob = viewModelScope.launch(Dispatchers.IO) {
@@ -289,10 +292,10 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
                 }
 
                 // Always release the outgoing engine BEFORE changing _engineMode so Compose never
-                // tears down SurfaceView or PreviewView while a HAL stream is still running.
+                // tears down TextureView or PreviewView while a HAL stream is still running.
                 if (_engineMode.value == EngineMode.CAMERA2) {
                     camera2Engine.release()
-                    boundSurfaceView = null
+                    boundTextureView = null
                 } else {
                     cameraXEngine.release()
                     boundPreviewView = null
@@ -312,7 +315,9 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun openSelectedLens() {
-        autoFallbackAttemptedLensIds.remove(_selectedLensId.value)
+        val currentId = _selectedLensId.value
+        autoFallbackAttemptedLensIds.remove(currentId)
+        failedSessionKeys.remove("${_engineMode.value.name}:$currentId")
         scheduleOpenSelectedLens(onlyIfNotActive = false)
     }
 
@@ -338,13 +343,15 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
         val profile = _lenses.value.firstOrNull { it.id == _selectedLensId.value } ?: return
         val mode = _engineMode.value
 
+        val sessionKey = "${mode.name}:${profile.id}"
         if (onlyIfNotActive) {
             val currentState = if (mode == EngineMode.CAMERA2) {
                 camera2Engine.sessionState.value
             } else {
                 cameraXEngine.sessionState.value
             }
-            if ((currentState is EngineSessionState.Active && currentState.info.lensId == profile.id) ||
+            if (sessionKey in failedSessionKeys ||
+                (currentState is EngineSessionState.Active && currentState.info.lensId == profile.id) ||
                 (currentState is EngineSessionState.Failed && currentState.lensId == profile.id)
             ) {
                 return
@@ -376,13 +383,13 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
                 cameraXEngine.release()
                 boundPreviewView = null
             }
-            val sv = boundSurfaceView
-            if (sv == null || !sv.holder.surface.isValid) {
+            val tv = boundTextureView
+            if (tv == null || !tv.isAvailable) {
                 false
             } else {
                 camera2Engine.openLens(
                     profile = profile,
-                    surfaceView = sv,
+                    textureView = tv,
                     controls = _controls.value,
                     audit = _systemAudit.value,
                     displayRotation = displayRotation,
@@ -393,7 +400,7 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
             val prevCam2Id = camera2Engine.getCurrentLensId()
             if (prevCam2Id != null) {
                 camera2Engine.release()
-                boundSurfaceView = null
+                boundTextureView = null
             }
             val pv = boundPreviewView
             val lo = boundLifecycleOwner
@@ -410,7 +417,9 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
             }
         }
 
+        val isPeriscopeTele = (profile.id == "5") || (profile.roleId == 23)
         if (success) {
+            failedSessionKeys.remove(sessionKey)
             val activeState = if (mode == EngineMode.CAMERA2) camera2Engine.sessionState.value else cameraXEngine.sessionState.value
             val badge = if (activeState is EngineSessionState.Active && activeState.info.fallbackTier > 0) {
                 LensTestBadge.FALLBACK_ACTIVE
@@ -419,7 +428,9 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
             }
             updateBadge(profile.id, badge)
         } else if (mode == EngineMode.CAMERA2 &&
-            boundSurfaceView?.holder?.surface?.isValid == true &&
+            !isPeriscopeTele &&
+            !camera2Engine.didLastCloseHangBinder() &&
+            boundTextureView?.isAvailable == true &&
             desiredRequestVersion.get() != 0L &&
             profile.id !in autoFallbackAttemptedLensIds &&
             cameraXEngine.isCameraAvailableInCameraX(profile.id)
@@ -434,12 +445,13 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
                 cameraId = profile.id
             )
             camera2Engine.release()
-            boundSurfaceView = null
+            boundTextureView = null
             _statusToast.value = "CAM2 bloqué sur ID ${profile.id} → bascule auto CAMX"
             _engineMode.value = EngineMode.CAMERAX
-        } else if ((mode == EngineMode.CAMERA2 && boundSurfaceView?.holder?.surface?.isValid == true) ||
+        } else if ((mode == EngineMode.CAMERA2 && boundTextureView?.isAvailable == true) ||
             (mode == EngineMode.CAMERAX && boundPreviewView != null)
         ) {
+            failedSessionKeys.add(sessionKey)
             updateBadge(profile.id, LensTestBadge.FAILED)
         }
     }
@@ -477,9 +489,9 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
                         val ok = if (mode == EngineMode.CAMERA2) {
                             val prevCamX = cameraXEngine.getCurrentLensId()
                             if (prevCamX != null) cameraXEngine.release()
-                            val sv = boundSurfaceView
-                            if (sv != null && sv.holder.surface.isValid) {
-                                camera2Engine.openLens(lens, sv, _controls.value, _systemAudit.value, displayRotation, prevCamX)
+                            val tv = boundTextureView
+                            if (tv != null && tv.isAvailable) {
+                                camera2Engine.openLens(lens, tv, _controls.value, _systemAudit.value, displayRotation, prevCamX)
                             } else false
                         } else {
                             val prevCam2 = camera2Engine.getCurrentLensId()
@@ -544,14 +556,14 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun toggleVideoRecording() {
-        val sv = boundSurfaceView ?: return
+        val tv = boundTextureView ?: return
         if (_engineMode.value != EngineMode.CAMERA2) {
             _statusToast.value = "Vidéo disponible en mode CAM2"
             return
         }
         SingleLogFileWriter.logBreadcrumb("UI_TOGGLE_VIDEO", "Appui bouton vidéo", EngineMode.CAMERA2, _selectedLensId.value)
         viewModelScope.launch(Dispatchers.IO) {
-            val uri = camera2Engine.toggleVideoRecording(sv)
+            val uri = camera2Engine.toggleVideoRecording(tv)
             if (uri != null) {
                 _statusToast.value = "Vidéo enregistrée dans Movies/OPTICA"
             }
@@ -583,7 +595,7 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
                 engineOpMutex.withLock {
                     camera2Engine.release()
                     cameraXEngine.release()
-                    boundSurfaceView = null
+                    boundTextureView = null
                     boundPreviewView = null
                     _currentScreen.value = OpticaScreen.DIAGNOSTICS
                     refreshLogPreviewText()

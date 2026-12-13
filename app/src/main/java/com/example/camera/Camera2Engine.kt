@@ -2,8 +2,12 @@ package com.example.camera
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.ImageFormat
+import android.graphics.Matrix
 import android.graphics.Rect
+import android.graphics.RectF
+import android.graphics.SurfaceTexture
 import android.hardware.camera2.CameraAccessException
 import android.hardware.camera2.CameraCaptureSession
 import android.hardware.camera2.CameraCharacteristics
@@ -26,8 +30,7 @@ import android.os.HandlerThread
 import android.util.Range
 import android.util.Size
 import android.view.Surface
-import android.view.SurfaceHolder
-import android.view.SurfaceView
+import android.view.TextureView
 import com.example.diagnostics.CameraLensProfile
 import com.example.diagnostics.CausalFailureAnalyzer
 import com.example.diagnostics.DiagnosticSeverity
@@ -52,6 +55,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
@@ -74,9 +78,11 @@ class Camera2Engine(
     private var deviceClosedSignal: CompletableDeferred<Unit>? = null
     private val deviceDeadFlag = AtomicBoolean(false)
     private val surfaceDetachedFlag = AtomicBoolean(false)
+    private val lastBinderHangFlag = AtomicBoolean(false)
 
-    // Owned by SurfaceView.SurfaceHolder — NEVER call .release() directly on previewSurface!
-    private var activeSurfaceView: SurfaceView? = null
+    // TextureView + SurfaceTexture -> Surface(st) (HW_TEXTURE usage, matches LMC 8.8 0x10020100 without HW_COMPOSER)
+    private var activeTextureView: TextureView? = null
+    private var previewSurfaceTexture: SurfaceTexture? = null
     private var previewSurface: Surface? = null
     private var jpegReader: ImageReader? = null
     private var yuvReader: ImageReader? = null
@@ -88,12 +94,16 @@ class Camera2Engine(
     private var currentProfile: CameraLensProfile? = null
     private var currentCharacteristics: CameraCharacteristics? = null
     private var currentAudit: SystemHalAudit? = null
+    private var currentDisplayRotation: Int = Surface.ROTATION_0
     private var latestControls: ManualControlsState = ManualControlsState()
     private var latestTotalResult: TotalCaptureResult? = null
     private var activeFpsRange: Range<Int>? = null
     private var activeFallbackTier: Int = 0
     private var activeRawStream: Boolean = false
     private var activeMinimalControls: Boolean = false
+    private var activeTargetYuvInRepeating: Boolean = false
+    private var activeTargetRawInRepeating: Boolean = false
+    private var activeLmcSceneControls: Boolean = false
 
     private val frameCounter = AtomicLong(0L)
     @Volatile
@@ -110,17 +120,19 @@ class Camera2Engine(
 
     fun getCurrentLensId(): String? = currentProfile?.id
 
+    fun didLastCloseHangBinder(): Boolean = lastBinderHangFlag.get()
+
     /**
-     * Called inside SurfaceHolder.Callback.surfaceDestroyed on Main thread.
+     * Called inside TextureView.SurfaceTextureListener.onSurfaceTextureDestroyed on Main thread.
      * Clears references immediately and closes the HAL session off-main so a wedged
      * cameraserver never triggers a 5s ANR on the UI thread.
      */
-    fun onSurfaceDestroyedBlocking(surfaceView: SurfaceView) {
-        if (activeSurfaceView === surfaceView || previewSurface === surfaceView.holder.surface) {
+    fun onTextureDestroyedBlocking(textureView: TextureView) {
+        if (activeTextureView === textureView || previewSurfaceTexture === textureView.surfaceTexture) {
             surfaceDetachedFlag.set(true)
             pendingFirstFrameSignal?.complete(false)
-            previewSurface = null
-            activeSurfaceView = null
+            activeTextureView = null
+            previewSurfaceTexture = null
             val sess = captureSession
             captureSession = null
             if (sess != null) {
@@ -141,7 +153,7 @@ class Camera2Engine(
 
     suspend fun openLens(
         profile: CameraLensProfile,
-        surfaceView: SurfaceView,
+        textureView: TextureView,
         controls: ManualControlsState,
         audit: SystemHalAudit?,
         displayRotation: Int,
@@ -151,8 +163,10 @@ class Camera2Engine(
             val prevId = currentProfile?.id ?: previouslyActiveId
             latestControls = controls
             currentAudit = audit
-            activeSurfaceView = surfaceView
+            currentDisplayRotation = displayRotation
+            activeTextureView = textureView
             surfaceDetachedFlag.set(false)
+            lastBinderHangFlag.set(false)
             frameCounter.set(0L)
 
             SingleLogFileWriter.lastActiveEngine = EngineMode.CAMERA2
@@ -202,7 +216,7 @@ class Camera2Engine(
                     initialDevice = device,
                     profile = profile,
                     chars = chars,
-                    surfaceView = surfaceView,
+                    textureView = textureView,
                     controls = controls,
                     audit = audit,
                     handler = handler
@@ -402,7 +416,7 @@ class Camera2Engine(
         initialDevice: CameraDevice,
         profile: CameraLensProfile,
         chars: CameraCharacteristics,
-        surfaceView: SurfaceView,
+        textureView: TextureView,
         controls: ManualControlsState,
         audit: SystemHalAudit?,
         handler: Handler
@@ -435,21 +449,18 @@ class Camera2Engine(
         val yuvDiagSize = profile.yuvSizes.firstOrNull { it.width == 640 && it.height == 480 }
             ?: profile.yuvSizes.lastOrNull()
             ?: Size(640, 480)
-        val gcamYuvSize = profile.yuvSizes.firstOrNull { it.width == fullPreview.width && it.height == fullPreview.height }
-            ?: yuvDiagSize
 
         val streamMap = chars.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP)
         val raw10Sizes = streamMap?.getOutputSizes(ImageFormat.RAW10)?.sortedByDescending { it.width * it.height }.orEmpty()
         val rawSensorSizes = streamMap?.getOutputSizes(ImageFormat.RAW_SENSOR)?.sortedByDescending { it.width * it.height }.orEmpty()
-        val gcamRawFormatAndSize: Pair<Int, Size>? = when {
+        val lmcRawFormatAndSize: Pair<Int, Size>? = when {
             raw10Sizes.isNotEmpty() -> ImageFormat.RAW10 to raw10Sizes.first()
             rawSensorSizes.isNotEmpty() -> ImageFormat.RAW_SENSOR to rawSensorSizes.first()
             else -> null
         }
         val fixed30FpsRange = profile.availableFpsRanges.firstOrNull { it.lower == 30 && it.upper == 30 }
-        val binnedModePreview = profile.previewSizes.firstOrNull { it.width == 2432 && it.height == 1824 }
-            ?: profile.previewSizes.firstOrNull { it.width == 1600 && it.height == 1200 }
-            ?: safePreview
+        val safe8to30FpsRange = profile.availableFpsRanges.firstOrNull { it.lower == 8 && it.upper == 30 }
+            ?: profile.preferredSafeFpsRange
 
         data class TierSpec(
             val tier: Int,
@@ -461,6 +472,10 @@ class Camera2Engine(
             val rawFormat: Int = ImageFormat.RAW_SENSOR,
             val rawSizeOverride: Size? = null,
             val drainRawDuringPreview: Boolean = false,
+            val targetYuvInRepeating: Boolean = false,
+            val targetRawInRepeating: Boolean = false,
+            val lmcSceneControls: Boolean = false,
+            val readerMaxImages: Int = 2,
             val useSessionConfig: Boolean,
             val minimalControls: Boolean,
             val overrideFpsRange: Range<Int>? = null
@@ -471,75 +486,71 @@ class Camera2Engine(
                 TierSpec(0, "AlgoUp_PreviewOnly", tinyPreview, null, null, includeRaw = false, useSessionConfig = false, minimalControls = true)
             )
             isPeriscopeTele -> buildList {
-                // LMC/GCam-aligned profiles for ID 5 (ov08a10): NO OIS=ON, NO [8,30] sessionParameters, NO ZSL=false
+                // Grounded in LMC 8.8 Device 5 dump (Dump_d38ddf42.txt):
+                // ZERO ImageFormat.JPEG stream; 1440x1080 PRIVATE + 3264x2448 RAW10 + 640x480 YUV_420_888,
+                // all 3 streams targeted in every repeating request, OperationMode NORMAL, [8,30], ZSL=false, OIS=ON.
                 add(
                     TierSpec(
                         tier = 0,
-                        desc = "GCam_Clean_Preview+YUV+JPEG",
+                        desc = if (lmcRawFormatAndSize != null) "LMC88_Exact_Preview+RAW10+YUV" else "LMC88_Preview+YUV",
                         previewSize = fullPreview,
-                        jpegSize = maxJpeg,
-                        yuvSize = gcamYuvSize,
-                        includeRaw = false,
-                        useSessionConfig = false,
-                        minimalControls = true,
-                        overrideFpsRange = null
+                        jpegSize = null,
+                        yuvSize = yuvDiagSize,
+                        includeRaw = lmcRawFormatAndSize != null,
+                        rawFormat = lmcRawFormatAndSize?.first ?: ImageFormat.RAW10,
+                        rawSizeOverride = lmcRawFormatAndSize?.second,
+                        drainRawDuringPreview = true,
+                        targetYuvInRepeating = true,
+                        targetRawInRepeating = lmcRawFormatAndSize != null,
+                        lmcSceneControls = true,
+                        readerMaxImages = 8,
+                        useSessionConfig = true,
+                        minimalControls = false,
+                        overrideFpsRange = safe8to30FpsRange
                     )
                 )
                 add(
                     TierSpec(
                         tier = 1,
-                        desc = "GCam_30fps_Preview+YUV",
+                        desc = "LMC_Preview+YUV_640x480",
                         previewSize = fullPreview,
                         jpegSize = null,
                         yuvSize = yuvDiagSize,
                         includeRaw = false,
+                        targetYuvInRepeating = true,
+                        lmcSceneControls = true,
+                        readerMaxImages = 8,
+                        useSessionConfig = true,
+                        minimalControls = false,
+                        overrideFpsRange = safe8to30FpsRange
+                    )
+                )
+                add(
+                    TierSpec(
+                        tier = 2,
+                        desc = "LMC_30fps_Preview+YUV",
+                        previewSize = fullPreview,
+                        jpegSize = null,
+                        yuvSize = yuvDiagSize,
+                        includeRaw = false,
+                        targetYuvInRepeating = true,
+                        readerMaxImages = 8,
                         useSessionConfig = false,
                         minimalControls = true,
                         overrideFpsRange = fixed30FpsRange
                     )
                 )
-                if (gcamRawFormatAndSize != null) {
-                    add(
-                        TierSpec(
-                            tier = 2,
-                            desc = "GCam_RAW_Preview+YUV+JPEG",
-                            previewSize = fullPreview,
-                            jpegSize = maxJpeg,
-                            yuvSize = yuvDiagSize,
-                            includeRaw = true,
-                            rawFormat = gcamRawFormatAndSize.first,
-                            rawSizeOverride = gcamRawFormatAndSize.second,
-                            drainRawDuringPreview = true,
-                            useSessionConfig = false,
-                            minimalControls = true,
-                            overrideFpsRange = fixed30FpsRange
-                        )
-                    )
-                }
                 add(
                     TierSpec(
                         tier = 3,
                         desc = "PureMinimal_PreviewOnly",
-                        previewSize = safePreview,
+                        previewSize = fullPreview,
                         jpegSize = null,
                         yuvSize = null,
                         includeRaw = false,
                         useSessionConfig = false,
                         minimalControls = true,
                         overrideFpsRange = null
-                    )
-                )
-                add(
-                    TierSpec(
-                        tier = 4,
-                        desc = "SensorMode2432_30fps_PreviewOnly",
-                        previewSize = binnedModePreview,
-                        jpegSize = null,
-                        yuvSize = null,
-                        includeRaw = false,
-                        useSessionConfig = false,
-                        minimalControls = true,
-                        overrideFpsRange = fixed30FpsRange
                     )
                 )
             }
@@ -587,12 +598,12 @@ class Camera2Engine(
             SingleLogFileWriter.logBreadcrumb("CAM2_SESSION_TIER_${spec.tier}", "Config ${spec.desc} (${spec.previewSize.width}x${spec.previewSize.height})", EngineMode.CAMERA2, profile.id)
             closeReadersOnlyLocked()
 
-            val surfaceReady = ensureSurfaceReadyAndSized(surfaceView, spec.previewSize)
-            if (!surfaceReady || surfaceDetachedFlag.get()) {
+            val prevSurf = ensureTextureSurfaceReady(textureView, spec.previewSize, currentDisplayRotation)
+            if (prevSurf == null || !prevSurf.isValid || surfaceDetachedFlag.get()) {
                 SingleLogFileWriter.logEvent(
                     severity = DiagnosticSeverity.WARN,
-                    title = "SurfaceView indisponible",
-                    symptom = "SurfaceHolder.surface invalide lors de la configuration ID ${profile.id}",
+                    title = "TextureView indisponible",
+                    symptom = "SurfaceTexture invalide lors de la configuration ID ${profile.id}",
                     directCause = "La vue aperçu a été détachée ou détruite pendant la négociation.",
                     engine = EngineMode.CAMERA2,
                     cameraId = profile.id
@@ -600,12 +611,9 @@ class Camera2Engine(
                 return false
             }
 
-            val prevSurf = surfaceView.holder.surface
-            previewSurface = prevSurf
-
             val surfaces = mutableListOf<Surface>(prevSurf)
             if (spec.yuvSize != null) {
-                val yr = ImageReader.newInstance(spec.yuvSize.width, spec.yuvSize.height, ImageFormat.YUV_420_888, 2)
+                val yr = ImageReader.newInstance(spec.yuvSize.width, spec.yuvSize.height, ImageFormat.YUV_420_888, spec.readerMaxImages)
                 yr.setOnImageAvailableListener({ reader ->
                     runCatching { reader.acquireLatestImage()?.close() }
                 }, handler)
@@ -619,7 +627,7 @@ class Camera2Engine(
             }
             val rawSz = spec.rawSizeOverride ?: profile.rawSizes.firstOrNull()
             if (spec.includeRaw && rawSz != null) {
-                val rr = ImageReader.newInstance(rawSz.width, rawSz.height, spec.rawFormat, 2)
+                val rr = ImageReader.newInstance(rawSz.width, rawSz.height, spec.rawFormat, spec.readerMaxImages)
                 if (spec.drainRawDuringPreview) {
                     rr.setOnImageAvailableListener({ reader ->
                         runCatching { reader.acquireLatestImage()?.close() }
@@ -666,10 +674,11 @@ class Camera2Engine(
                         Dispatchers.Default.asExecutor(),
                         callback
                     )
-                    if (!isAlgoUpNode && profile.preferredSafeFpsRange != null) {
+                    val sessionFps = spec.overrideFpsRange ?: profile.preferredSafeFpsRange
+                    if (!isAlgoUpNode && sessionFps != null) {
                         val sessionParamsBuilder = device.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW)
                         runCatching {
-                            sessionParamsBuilder.set(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, profile.preferredSafeFpsRange)
+                            sessionParamsBuilder.set(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, sessionFps)
                         }
                         sessionConfig.sessionParameters = sessionParamsBuilder.build()
                     }
@@ -696,10 +705,13 @@ class Camera2Engine(
             val session = withTimeoutOrNull(3500L) { sessionDeferred.await() }
             if (session != null && !deviceDeadFlag.get() && !surfaceDetachedFlag.get() && prevSurf.isValid) {
                 captureSession = session
-                activeFpsRange = if (spec.minimalControls) spec.overrideFpsRange else profile.preferredSafeFpsRange
+                activeFpsRange = spec.overrideFpsRange ?: if (spec.minimalControls) null else profile.preferredSafeFpsRange
                 activeFallbackTier = spec.tier
                 activeRawStream = spec.includeRaw && !spec.drainRawDuringPreview
                 activeMinimalControls = spec.minimalControls
+                activeTargetYuvInRepeating = spec.targetYuvInRepeating
+                activeTargetRawInRepeating = spec.targetRawInRepeating
+                activeLmcSceneControls = spec.lmcSceneControls
 
                 frameCounter.set(0L)
                 val firstFrameSignal = CompletableDeferred<Boolean>()
@@ -715,7 +727,10 @@ class Camera2Engine(
                         controls = controls,
                         handler = handler,
                         minimalControls = spec.minimalControls,
-                        overrideFpsRange = spec.overrideFpsRange
+                        overrideFpsRange = spec.overrideFpsRange,
+                        targetYuv = spec.targetYuvInRepeating,
+                        targetRaw = spec.targetRawInRepeating,
+                        lmcSceneControls = spec.lmcSceneControls
                     )
                     true
                 }.onFailure { err ->
@@ -738,13 +753,13 @@ class Camera2Engine(
                 }
 
                 // Wait for real frame delivery (working lenses deliver frame #1 in ~150-700ms).
-                val firstFrameOk = withTimeoutOrNull(1800L) { firstFrameSignal.await() } == true
+                val firstFrameOk = withTimeoutOrNull(2200L) { firstFrameSignal.await() } == true
                 pendingFirstFrameSignal = null
 
                 if (!firstFrameOk || deviceDeadFlag.get() || surfaceDetachedFlag.get()) {
                     SingleLogFileWriter.logEvent(
                         severity = DiagnosticSeverity.WARN,
-                        title = "0 trame reçue en 1800ms au Palier ${spec.tier} [${spec.desc}] (ID ${profile.id})",
+                        title = "0 trame reçue en 2200ms au Palier ${spec.tier} [${spec.desc}] (ID ${profile.id})",
                         symptom = "Session [${spec.desc}] configurée mais onCaptureCompleted() n'a livré aucune image.",
                         directCause = "Pipeline capteur ${profile.sensorName} figé au palier ${spec.tier} — fermeture complète du CameraDevice avant palier suivant.",
                         engine = EngineMode.CAMERA2,
@@ -786,41 +801,60 @@ class Camera2Engine(
         return false
     }
 
-    private suspend fun ensureSurfaceReadyAndSized(surfaceView: SurfaceView, targetSize: Size): Boolean =
-        withContext(Dispatchers.Main) {
-            val holder = surfaceView.holder
-            if (!holder.surface.isValid || surfaceDetachedFlag.get()) return@withContext false
-
-            val frame = holder.surfaceFrame
-            if (frame.width() == targetSize.width && frame.height() == targetSize.height) {
-                return@withContext true
-            }
-
-            val sizedDeferred = CompletableDeferred<Boolean>()
-            val tempCallback = object : SurfaceHolder.Callback {
-                override fun surfaceCreated(h: SurfaceHolder) = Unit
-                override fun surfaceChanged(h: SurfaceHolder, format: Int, width: Int, height: Int) {
-                    if (width == targetSize.width && height == targetSize.height && !sizedDeferred.isCompleted) {
-                        sizedDeferred.complete(h.surface.isValid)
-                    }
-                }
-                override fun surfaceDestroyed(h: SurfaceHolder) {
-                    if (!sizedDeferred.isCompleted) {
-                        sizedDeferred.complete(false)
-                    }
-                }
-            }
-
-            holder.addCallback(tempCallback)
-            try {
-                holder.setFixedSize(targetSize.width, targetSize.height)
-                surfaceView.requestLayout()
-                withTimeoutOrNull(900L) { sizedDeferred.await() }
-            } finally {
-                holder.removeCallback(tempCallback)
-            }
-            holder.surface.isValid && !surfaceDetachedFlag.get()
+    private suspend fun ensureTextureSurfaceReady(
+        textureView: TextureView,
+        targetSize: Size,
+        displayRotation: Int
+    ): Surface? = withContext(Dispatchers.Main) {
+        val st = textureView.surfaceTexture
+        if (!textureView.isAvailable || st == null || surfaceDetachedFlag.get()) {
+            return@withContext null
         }
+
+        st.setDefaultBufferSize(targetSize.width, targetSize.height)
+        configureTextureTransform(textureView, targetSize, displayRotation)
+
+        val existing = previewSurface
+        if (previewSurfaceTexture === st && existing != null && existing.isValid) {
+            return@withContext existing
+        }
+
+        runCatching { existing?.release() }
+        val newSurface = Surface(st)
+        previewSurfaceTexture = st
+        previewSurface = newSurface
+        newSurface
+    }
+
+    private fun configureTextureTransform(
+        textureView: TextureView,
+        previewSize: Size,
+        displayRotation: Int
+    ) {
+        val viewWidth = textureView.width
+        val viewHeight = textureView.height
+        if (viewWidth == 0 || viewHeight == 0) return
+
+        val matrix = Matrix()
+        val viewRect = RectF(0f, 0f, viewWidth.toFloat(), viewHeight.toFloat())
+        val centerX = viewRect.centerX()
+        val centerY = viewRect.centerY()
+
+        if (displayRotation == Surface.ROTATION_90 || displayRotation == Surface.ROTATION_270) {
+            val bufferRect = RectF(0f, 0f, previewSize.height.toFloat(), previewSize.width.toFloat())
+            bufferRect.offset(centerX - bufferRect.centerX(), centerY - bufferRect.centerY())
+            matrix.setRectToRect(viewRect, bufferRect, Matrix.ScaleToFit.FILL)
+            val scale = maxOf(
+                viewHeight.toFloat() / previewSize.height.toFloat(),
+                viewWidth.toFloat() / previewSize.width.toFloat()
+            )
+            matrix.postScale(scale, scale, centerX, centerY)
+            matrix.postRotate((90 * (displayRotation - 2)).toFloat(), centerX, centerY)
+        } else if (displayRotation == Surface.ROTATION_180) {
+            matrix.postRotate(180f, centerX, centerY)
+        }
+        textureView.setTransform(matrix)
+    }
 
     private fun buildPreviewRequestBuilder(
         device: CameraDevice,
@@ -829,16 +863,56 @@ class Camera2Engine(
         prevSurf: Surface,
         controls: ManualControlsState,
         minimalControls: Boolean = false,
-        overrideFpsRange: Range<Int>? = null
+        overrideFpsRange: Range<Int>? = null,
+        targetYuv: Boolean = activeTargetYuvInRepeating,
+        targetRaw: Boolean = activeTargetRawInRepeating,
+        lmcSceneControls: Boolean = activeLmcSceneControls
     ): CaptureRequest.Builder {
         val builder = device.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW)
         builder.addTarget(prevSurf)
+        if (targetYuv) {
+            yuvReader?.surface?.takeIf { it.isValid }?.let { builder.addTarget(it) }
+        }
+        if (targetRaw) {
+            rawReader?.surface?.takeIf { it.isValid }?.let { builder.addTarget(it) }
+        }
         if (minimalControls) {
             applyMinimalControls(builder, profile, controls, overrideFpsRange)
         } else {
-            applyCommonControls(builder, profile, chars, controls)
+            applyCommonControls(builder, profile, chars, controls, overrideFpsRange)
+            if (lmcSceneControls) {
+                applyLmcSceneOverlay(builder, chars, controls)
+            }
         }
         return builder
+    }
+
+    private fun applyLmcSceneOverlay(
+        builder: CaptureRequest.Builder,
+        chars: CameraCharacteristics,
+        controls: ManualControlsState
+    ) {
+        runCatching {
+            builder.set(CaptureRequest.CONTROL_CAPTURE_INTENT, CameraMetadata.CONTROL_CAPTURE_INTENT_PREVIEW)
+        }
+        if (!controls.isManualExposureEnabled) {
+            val sceneModes = chars.get(CameraCharacteristics.CONTROL_AVAILABLE_SCENE_MODES) ?: intArrayOf()
+            if (CameraMetadata.CONTROL_SCENE_MODE_FACE_PRIORITY in sceneModes) {
+                runCatching {
+                    builder.set(CaptureRequest.CONTROL_MODE, CameraMetadata.CONTROL_MODE_USE_SCENE_MODE)
+                    builder.set(CaptureRequest.CONTROL_SCENE_MODE, CameraMetadata.CONTROL_SCENE_MODE_FACE_PRIORITY)
+                }
+            }
+        }
+        runCatching {
+            builder.set(CaptureRequest.STATISTICS_LENS_SHADING_MAP_MODE, CameraMetadata.STATISTICS_LENS_SHADING_MAP_MODE_ON)
+        }
+        val faceModes = chars.get(CameraCharacteristics.STATISTICS_INFO_AVAILABLE_FACE_DETECT_MODES) ?: intArrayOf()
+        if (CameraMetadata.STATISTICS_FACE_DETECT_MODE_SIMPLE in faceModes) {
+            runCatching {
+                builder.set(CaptureRequest.STATISTICS_FACE_DETECT_MODE, CameraMetadata.STATISTICS_FACE_DETECT_MODE_SIMPLE)
+            }
+        }
     }
 
     private fun applyMinimalControls(
@@ -877,7 +951,8 @@ class Camera2Engine(
         builder: CaptureRequest.Builder,
         profile: CameraLensProfile,
         chars: CameraCharacteristics,
-        controls: ManualControlsState
+        controls: ManualControlsState,
+        overrideFpsRange: Range<Int>? = null
     ) {
         builder.set(CaptureRequest.CONTROL_MODE, CameraMetadata.CONTROL_MODE_AUTO)
 
@@ -885,7 +960,7 @@ class Camera2Engine(
             runCatching { builder.set(CaptureRequest.CONTROL_ENABLE_ZSL, false) }
         }
 
-        profile.preferredSafeFpsRange?.let { fps ->
+        (overrideFpsRange ?: profile.preferredSafeFpsRange)?.let { fps ->
             runCatching { builder.set(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, fps) }
         }
 
@@ -970,9 +1045,23 @@ class Camera2Engine(
         controls: ManualControlsState,
         handler: Handler,
         minimalControls: Boolean = activeMinimalControls,
-        overrideFpsRange: Range<Int>? = activeFpsRange
+        overrideFpsRange: Range<Int>? = activeFpsRange,
+        targetYuv: Boolean = activeTargetYuvInRepeating,
+        targetRaw: Boolean = activeTargetRawInRepeating,
+        lmcSceneControls: Boolean = activeLmcSceneControls
     ) {
-        val builder = buildPreviewRequestBuilder(device, profile, chars, prevSurf, controls, minimalControls, overrideFpsRange)
+        val builder = buildPreviewRequestBuilder(
+            device = device,
+            profile = profile,
+            chars = chars,
+            prevSurf = prevSurf,
+            controls = controls,
+            minimalControls = minimalControls,
+            overrideFpsRange = overrideFpsRange,
+            targetYuv = targetYuv,
+            targetRaw = targetRaw,
+            lmcSceneControls = lmcSceneControls
+        )
         session.setRepeatingRequest(
             builder.build(),
             object : CameraCaptureSession.CaptureCallback() {
@@ -1096,15 +1185,31 @@ class Camera2Engine(
         val chars = currentCharacteristics ?: return@withLock null
         val jr = jpegReader
         if (jr == null) {
-            SingleLogFileWriter.logEvent(
-                severity = DiagnosticSeverity.WARN,
-                title = "Capture impossible sur palier PreviewOnly (ID ${prof.id})",
-                symptom = "Aucun flux JPEG disponible au palier $activeFallbackTier",
-                directCause = "Le capteur a été ouvert uniquement en mode diagnostic Aperçu seul.",
-                engine = EngineMode.CAMERA2,
-                cameraId = prof.id
-            )
-            return@withLock null
+            val tv = activeTextureView
+            if (tv == null) {
+                SingleLogFileWriter.logEvent(
+                    severity = DiagnosticSeverity.WARN,
+                    title = "Capture impossible sur palier sans JPEG (ID ${prof.id})",
+                    symptom = "Aucun flux JPEG ni TextureView actif au palier $activeFallbackTier",
+                    directCause = "La surface aperçu n'est plus disponible.",
+                    engine = EngineMode.CAMERA2,
+                    cameraId = prof.id
+                )
+                return@withLock null
+            }
+            SingleLogFileWriter.logBreadcrumb("CAM2_CAPTURE_PREVIEW_STILL", "Capture JPEG depuis flux aperçu (sans JPEG HAL) ID ${prof.id}", EngineMode.CAMERA2, prof.id)
+            val bitmap = withContext(Dispatchers.Main) {
+                runCatching { tv.bitmap }.getOrNull()
+            } ?: return@withLock null
+            val bytes = runCatching {
+                ByteArrayOutputStream().use { out ->
+                    bitmap.compress(Bitmap.CompressFormat.JPEG, 95, out)
+                    out.toByteArray()
+                }
+            }.also {
+                runCatching { bitmap.recycle() }
+            }.getOrNull() ?: return@withLock null
+            return@withLock MediaSaver.saveJpegBytes(context, bytes, prof.id, prof.displayShort)
         }
 
         SingleLogFileWriter.logBreadcrumb("CAM2_CAPTURE_STILL", "Déclenchement JPEG sur ID ${prof.id}", EngineMode.CAMERA2, prof.id)
@@ -1213,7 +1318,7 @@ class Camera2Engine(
     }
 
     suspend fun toggleVideoRecording(
-        surfaceView: SurfaceView
+        textureView: TextureView
     ): Uri? = withContext(Dispatchers.IO) {
         switchMutex.withLock {
             val prof = currentProfile ?: return@withLock null
@@ -1252,7 +1357,7 @@ class Camera2Engine(
             }
             activeVideoFile = null
             if (!surfaceDetachedFlag.get() && !deviceDeadFlag.get()) {
-                negotiateSessionLadderLocked(dev, prof, chars, surfaceView, latestControls, currentAudit, handler)
+                negotiateSessionLadderLocked(dev, prof, chars, textureView, latestControls, currentAudit, handler)
             }
             return@withLock savedUri
         }
@@ -1309,16 +1414,14 @@ class Camera2Engine(
         captureSession = null
         closeReadersOnlyLocked()
 
-        val surfaceReady = ensureSurfaceReadyAndSized(surfaceView, videoSize)
-        val prevSurf = surfaceView.holder.surface
-        if (!surfaceReady || !prevSurf.isValid) {
+        val prevSurf = ensureTextureSurfaceReady(textureView, videoSize, currentDisplayRotation)
+        if (prevSurf == null || !prevSurf.isValid) {
             runCatching { recorder.release() }
             mediaRecorder = null
             runCatching { outFile.delete() }
             activeVideoFile = null
             return@withLock null
         }
-        previewSurface = prevSurf
         val recSurf = recorder.surface
 
         val sessionDeferred = CompletableDeferred<CameraCaptureSession?>()
@@ -1360,7 +1463,7 @@ class Camera2Engine(
             runCatching { outFile.delete() }
             activeVideoFile = null
             if (!surfaceDetachedFlag.get() && !deviceDeadFlag.get()) {
-                negotiateSessionLadderLocked(dev, prof, chars, surfaceView, latestControls, currentAudit, handler)
+                negotiateSessionLadderLocked(dev, prof, chars, textureView, latestControls, currentAudit, handler)
             }
             return@withLock null
         }
@@ -1397,7 +1500,7 @@ class Camera2Engine(
             activeVideoFile = null
             _isRecordingVideo.value = false
             if (!surfaceDetachedFlag.get() && !deviceDeadFlag.get()) {
-                negotiateSessionLadderLocked(dev, prof, chars, surfaceView, latestControls, currentAudit, handler)
+                negotiateSessionLadderLocked(dev, prof, chars, textureView, latestControls, currentAudit, handler)
             }
             return@withLock null
         }
@@ -1421,7 +1524,8 @@ class Camera2Engine(
             withContext(NonCancellable) {
                 closeActiveResourcesLocked()
             }
-            activeSurfaceView = null
+            activeTextureView = null
+            previewSurfaceTexture = null
             currentProfile = null
             _sessionState.value = EngineSessionState.Idle
             if (prevId != null) {
@@ -1481,6 +1585,7 @@ class Camera2Engine(
         closeReadersOnlyLocked()
 
         if (!binderCloseFinished && dev != null) {
+            lastBinderHangFlag.set(true)
             SingleLogFileWriter.logEvent(
                 severity = DiagnosticSeverity.ERROR,
                 title = "Blocage Binder lors de la fermeture HAL (ID ${dev.id})",
@@ -1512,14 +1617,18 @@ class Camera2Engine(
     }
 
     private fun closeReadersOnlyLocked() {
+        runCatching { jpegReader?.setOnImageAvailableListener(null, null) }
         runCatching { jpegReader?.close() }
         jpegReader = null
+        runCatching { yuvReader?.setOnImageAvailableListener(null, null) }
         runCatching { yuvReader?.close() }
         yuvReader = null
+        runCatching { rawReader?.setOnImageAvailableListener(null, null) }
         runCatching { rawReader?.close() }
         rawReader = null
-        // Never release previewSurface — it belongs to SurfaceView's SurfaceHolder!
+        runCatching { previewSurface?.release() }
         previewSurface = null
+        previewSurfaceTexture = null
     }
 
     private fun pickOptimalPreviewSize(sizes: List<Size>, maxWidth: Int): Size {

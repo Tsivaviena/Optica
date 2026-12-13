@@ -164,11 +164,12 @@ class CameraXEngine(
                     .build()
 
                 val isPeriscopeTele = (profile.id == "5") || (profile.roleId == 23)
+                val maxTier = if (isPeriscopeTele) 1 else 2
                 try {
-                    for (tier in 0..2) {
+                    for (tier in 0..maxTier) {
                         currentCoroutineContext().ensureActive()
                         SingleLogFileWriter.logBreadcrumb("CAMX_BIND_TIER_$tier", "Liaison CameraX palier $tier (ID=${profile.id})", EngineMode.CAMERAX, profile.id)
-                        val useInterop = (tier == 0 && !isPeriscopeTele)
+                        val useInterop = (tier == 0)
                         val previewBuilder = Preview.Builder()
                             .setResolutionSelector(safeResSelector)
                         if (useInterop) {
@@ -176,7 +177,7 @@ class CameraXEngine(
                         }
                         val preview = previewBuilder.build()
 
-                        val imageCapture = if (tier <= 1) {
+                        val imageCapture = if (!isPeriscopeTele && tier <= 1) {
                             val capBuilder = ImageCapture.Builder()
                                 .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
                             if (useInterop) {
@@ -269,7 +270,7 @@ class CameraXEngine(
                                     detachObserverLocked()
                                     runCatching { provider.unbindAll() }
                                 }
-                                if (tier == 2) {
+                                if (tier == maxTier) {
                                     val failEvent = SingleLogFileWriter.logEvent(
                                         severity = DiagnosticSeverity.ERROR,
                                         title = "Échec CameraX 0 trame sur ID ${profile.id}",
@@ -336,7 +337,7 @@ class CameraXEngine(
                             }
                             val err = bindResult.exceptionOrNull()
                             val event = CausalFailureAnalyzer.analyzeCameraXFailure(err, null, profile, tier)
-                            if (tier == 2) {
+                            if (tier == maxTier) {
                                 _sessionState.value = EngineSessionState.Failed(profile.id, EngineMode.CAMERAX, event)
                             }
                         }
