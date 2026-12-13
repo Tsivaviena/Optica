@@ -1,0 +1,6 @@
+{
+  "name": "OPTICA",
+  "description": "Application caméra multi-objectifs et diagnostic HAL causal pour Xiaomi Mi Note 10 (tucana), avec double moteur Camera2/CameraX et journalisation unique dans sdcard/OPTICA/log.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

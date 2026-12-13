@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name">OPTICA</string>
+    <string name="permission_camera_title">Accès Caméra Requis</string>
+    <string name="permission_camera_desc">OPTICA nécessite l\'accès à la caméra pour ouvrir les capteurs physiques et auxiliaires de Tucana.</string>
+    <string name="permission_camera_button">Autoriser la Caméra</string>
+    <string name="permission_storage_banner">Accès tous fichiers requis pour écrire directement dans /sdcard/OPTICA/log/</string>
+    <string name="permission_storage_grant">Activer /sdcard/OPTICA</string>
+    <string name="engine_camera2">CAM2</string>
+    <string name="engine_camerax">CAMX</string>
+    <string name="action_capture_photo">Capturer une photo</string>
+    <string name="action_record_video">Enregistrer une vidéo</string>
+    <string name="action_stop_video">Arrêter la vidéo</string>
+    <string name="action_open_diagnostics">Ouvrir la console de diagnostic HAL</string>
+    <string name="action_open_lens_matrix">Afficher tous les capteurs (0..14)</string>
+    <string name="action_pro_controls">Contrôles manuels Pro</string>
+    <string name="action_auto_probe_all">Tester tous les objectifs</string>
+    <string name="action_capture_su_hal">Capturer dumpsys &amp; logcat</string>
+    <string name="action_share_log">Partager le fichier log</string>
+    <string name="action_analyze_ai">Analyser les causes profondes (IA)</string>
+    <string name="action_back">Retour</string>
+</resources>
