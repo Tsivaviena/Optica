@@ -25,8 +25,11 @@ import com.example.diagnostics.RootHalProbe
 import com.example.diagnostics.SingleLogFileWriter
 import com.example.diagnostics.SystemHalAudit
 import com.example.diagnostics.TucanaLensProfiler
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -186,7 +189,7 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
             boundSurfaceView = null
         }
         desiredRequestVersion.incrementAndGet()
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             engineOpMutex.withLock {
                 if (boundSurfaceView == null) {
                     camera2Engine.release()
@@ -254,7 +257,7 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
 
         SingleLogFileWriter.logBreadcrumb("UI_SWITCH_ENGINE", "Bascule moteur vers ${next.shortLabel}", next, _selectedLensId.value)
         val targetVersion = desiredRequestVersion.incrementAndGet()
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             engineOpMutex.withLock {
                 if (desiredRequestVersion.get() != targetVersion) return@withLock
 
@@ -309,7 +312,7 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
     private fun scheduleOpenSelectedLens(onlyIfNotActive: Boolean) {
         if (_isSweepingAll.value) return
         val targetVersion = desiredRequestVersion.incrementAndGet()
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             engineOpMutex.withLock {
                 if (desiredRequestVersion.get() != targetVersion) return@withLock
                 performOpenCurrentSelectionLocked(onlyIfNotActive = onlyIfNotActive)
@@ -419,7 +422,7 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
         val originalId = _selectedLensId.value
 
         desiredRequestVersion.incrementAndGet()
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             engineOpMutex.withLock {
                 _isSweepingAll.value = true
                 try {
@@ -482,7 +485,7 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
     fun capturePhoto(rotationDegrees: Int = 0) {
         if (!isCapturingPhoto.compareAndSet(false, true)) return
         SingleLogFileWriter.logBreadcrumb("UI_CAPTURE_PHOTO", "Appui bouton photo", _engineMode.value, _selectedLensId.value)
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             try {
                 val uri = if (_engineMode.value == EngineMode.CAMERA2) {
                     camera2Engine.captureStillPhoto(rotationDegrees)
@@ -507,7 +510,7 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
             return
         }
         SingleLogFileWriter.logBreadcrumb("UI_TOGGLE_VIDEO", "Appui bouton vidéo", EngineMode.CAMERA2, _selectedLensId.value)
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             val uri = camera2Engine.toggleVideoRecording(sv)
             if (uri != null) {
                 _statusToast.value = "Vidéo enregistrée dans Movies/OPTICA"
@@ -536,7 +539,7 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
         SingleLogFileWriter.logBreadcrumb("UI_NAVIGATE", "Navigation vers $screen", _engineMode.value, _selectedLensId.value)
         if (screen == OpticaScreen.DIAGNOSTICS) {
             desiredRequestVersion.incrementAndGet()
-            viewModelScope.launch {
+            viewModelScope.launch(Dispatchers.IO) {
                 engineOpMutex.withLock {
                     camera2Engine.release()
                     cameraXEngine.release()
@@ -610,7 +613,7 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
 
     fun releaseCamerasOnPause() {
         desiredRequestVersion.incrementAndGet()
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             engineOpMutex.withLock {
                 camera2Engine.release()
                 cameraXEngine.release()
@@ -626,10 +629,12 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
         super.onCleared()
         desiredRequestVersion.incrementAndGet()
         availabilityTracker.unregister()
-        viewModelScope.launch {
-            engineOpMutex.withLock {
-                camera2Engine.release()
-                cameraXEngine.release()
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            withContext(NonCancellable) {
+                engineOpMutex.withLock {
+                    camera2Engine.release()
+                    cameraXEngine.release()
+                }
             }
         }
     }

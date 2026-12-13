@@ -136,21 +136,23 @@ class Camera2Engine(
         audit: SystemHalAudit?,
         displayRotation: Int,
         previouslyActiveId: String? = null
-    ): Boolean = switchMutex.withLock {
-        val prevId = currentProfile?.id ?: previouslyActiveId
-        latestControls = controls
-        currentAudit = audit
-        activeSurfaceView = surfaceView
-        surfaceDetachedFlag.set(false)
+    ): Boolean = withContext(Dispatchers.IO) {
+        switchMutex.withLock {
+            val prevId = currentProfile?.id ?: previouslyActiveId
+            latestControls = controls
+            currentAudit = audit
+            activeSurfaceView = surfaceView
+            surfaceDetachedFlag.set(false)
+            frameCounter.set(0L)
 
-        SingleLogFileWriter.lastActiveEngine = EngineMode.CAMERA2
-        SingleLogFileWriter.lastActiveCameraId = profile.id
-        SingleLogFileWriter.logBreadcrumb("CAM2_SWITCH_START", "Ouverture objectif ${profile.displayShort} (ID=${profile.id})", EngineMode.CAMERA2, profile.id)
-        _sessionState.value = EngineSessionState.Switching(profile.id, EngineMode.CAMERA2)
+            SingleLogFileWriter.lastActiveEngine = EngineMode.CAMERA2
+            SingleLogFileWriter.lastActiveCameraId = profile.id
+            SingleLogFileWriter.logBreadcrumb("CAM2_SWITCH_START", "Ouverture objectif ${profile.displayShort} (ID=${profile.id})", EngineMode.CAMERA2, profile.id)
+            _sessionState.value = EngineSessionState.Switching(profile.id, EngineMode.CAMERA2)
 
-        val closedCleanly = withContext(NonCancellable) {
-            closeActiveResourcesLocked()
-        }
+            val closedCleanly = withContext(NonCancellable) {
+                closeActiveResourcesLocked()
+            }
 
         if (prevId != null && profile.resourceCost >= 98) {
             availabilityTracker.awaitAvailable(prevId, 1800L)
@@ -208,9 +210,10 @@ class Camera2Engine(
                 cameraId = profile.id
             )
             withContext(NonCancellable) { closeActiveResourcesLocked() }
-            _sessionState.value = EngineSessionState.Failed(profile.id, EngineMode.CAMERA2, event)
+                _sessionState.value = EngineSessionState.Failed(profile.id, EngineMode.CAMERA2, event)
+            }
+            success
         }
-        success
     }
 
     private suspend fun openDeviceWithRetryLocked(
@@ -505,15 +508,12 @@ class Camera2Engine(
                         Dispatchers.Default.asExecutor(),
                         callback
                     )
-                    // Strictly limit sessionParameters to HAL-declared session keys (FPS + ZSL=false),
+                    // Strictly limit sessionParameters to HAL-declared availableSessionKeys (aeTargetFpsRange only),
                     // skipping on AlgoUp virtual nodes (12..14) to prevent vendor-tag aborts.
-                    if (!isAlgoUpNode) {
+                    if (!isAlgoUpNode && profile.preferredSafeFpsRange != null) {
                         val sessionParamsBuilder = device.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW)
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && controls.forceZslOff) {
-                            runCatching { sessionParamsBuilder.set(CaptureRequest.CONTROL_ENABLE_ZSL, false) }
-                        }
-                        profile.preferredSafeFpsRange?.let { fps ->
-                            runCatching { sessionParamsBuilder.set(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, fps) }
+                        runCatching {
+                            sessionParamsBuilder.set(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, profile.preferredSafeFpsRange)
                         }
                         sessionConfig.sessionParameters = sessionParamsBuilder.build()
                     }
@@ -751,6 +751,14 @@ class Camera2Engine(
                 ) {
                     latestTotalResult = result
                     val count = frameCounter.incrementAndGet()
+                    if (count == 1L) {
+                        SingleLogFileWriter.logBreadcrumb(
+                            "CAM2_FIRST_FRAME_OK",
+                            "1ère trame reçue sur ${profile.displayShort} (ID=${profile.id})",
+                            EngineMode.CAMERA2,
+                            profile.id
+                        )
+                    }
                     if (count % 4 == 0L) {
                         val afStateStr = when (result.get(CaptureResult.CONTROL_AF_STATE)) {
                             CaptureResult.CONTROL_AF_STATE_FOCUSED_LOCKED,
@@ -846,8 +854,9 @@ class Camera2Engine(
         }
     }
 
-    suspend fun captureStillPhoto(sensorOrientationHint: Int): Uri? = switchMutex.withLock {
-        if (deviceDeadFlag.get() || surfaceDetachedFlag.get()) return@withLock null
+    suspend fun captureStillPhoto(sensorOrientationHint: Int): Uri? = withContext(Dispatchers.IO) {
+        switchMutex.withLock {
+            if (deviceDeadFlag.get() || surfaceDetachedFlag.get()) return@withLock null
         val dev = cameraDevice ?: return@withLock null
         val sess = captureSession ?: return@withLock null
         val prof = currentProfile ?: return@withLock null
@@ -962,13 +971,15 @@ class Camera2Engine(
             return@withLock null
         }
 
-        withTimeoutOrNull(6000L) { jpegResultDeferred.await() }
+            withTimeoutOrNull(6000L) { jpegResultDeferred.await() }
+        }
     }
 
     suspend fun toggleVideoRecording(
         surfaceView: SurfaceView
-    ): Uri? = switchMutex.withLock {
-        val prof = currentProfile ?: return@withLock null
+    ): Uri? = withContext(Dispatchers.IO) {
+        switchMutex.withLock {
+            val prof = currentProfile ?: return@withLock null
         val dev = cameraDevice ?: return@withLock null
         val chars = currentCharacteristics ?: return@withLock null
         val handler = ensureHandler()
@@ -1164,18 +1175,21 @@ class Camera2Engine(
             cameraId = prof.id
         )
         null
+        }
     }
 
-    suspend fun release() = switchMutex.withLock {
-        val prevId = currentProfile?.id
-        withContext(NonCancellable) {
-            closeActiveResourcesLocked()
-        }
-        activeSurfaceView = null
-        currentProfile = null
-        _sessionState.value = EngineSessionState.Idle
-        if (prevId != null) {
-            availabilityTracker.awaitAvailable(prevId, 1600L)
+    suspend fun release() = withContext(Dispatchers.IO) {
+        switchMutex.withLock {
+            val prevId = currentProfile?.id
+            withContext(NonCancellable) {
+                closeActiveResourcesLocked()
+            }
+            activeSurfaceView = null
+            currentProfile = null
+            _sessionState.value = EngineSessionState.Idle
+            if (prevId != null) {
+                availabilityTracker.awaitAvailable(prevId, 1600L)
+            }
         }
     }
 
@@ -1188,8 +1202,9 @@ class Camera2Engine(
             _isRecordingVideo.value = false
         }
 
+        // Do NOT call captureSession.abortCaptures(): on Tucana ov08a10 (ID 5), ICameraDeviceUser.flush()
+        // blocks cameraserver for >5s and triggers ANR. Closing directly after stopRepeating() matches CameraX.
         runCatching { captureSession?.stopRepeating() }
-        runCatching { captureSession?.abortCaptures() }
         runCatching { captureSession?.close() }
         captureSession = null
 
