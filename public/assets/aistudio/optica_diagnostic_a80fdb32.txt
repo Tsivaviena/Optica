@@ -1,0 +1,470 @@
+
+--- MIGRATION DEPUIS STOCKAGE DE REPLI (/storage/emulated/0/Android/data/org.codeaurora.snapcam/files/OPTICA/log/optica_diagnostic.txt) ---
+
+================================================================================
+OPTICA DIAGNOSTIC SESSION STARTED @ 2026-12-13 11:33:54.407
+PID=30073 | PKG=org.codeaurora.snapcam | SDK=37 (Mi Note 10/tucana)
+LOG_DESTINATION=/storage/emulated/0/Android/data/org.codeaurora.snapcam/files/OPTICA/log/optica_diagnostic.txt (SdCardTarget=false)
+================================================================================
+
+--------------------------------------------------------------------------------
+[#1][2026-12-13 11:33:57.818][INFO][Engine=SYS][CamID=-][Phase=APP_STARTUP]
+TITRE         : Audit Whitelist Aux & Props Tucana
+SYMPTOME      : Package=org.codeaurora.snapcam | Whitelist=true | Root=false
+CAUSE DIRECTE : Package autorisé dans vendor.camera.aux.packagelist (org.codeaurora.snapcam,com.android.camera,org.lineageos.aperture,org.lineageos.aperture.dev).
+SOUS-CAUSES (PROBLEME DANS LE PROBLEME) :
+  1. camera.disable_zsl_mode=1
+  2. ro.mist.camera=108MP + 20MP + 12MP + 5MP + 2MP
+  3. ro.product.device=tucana
+--------------------------------------------------------------------------------
+
+==================== TUCANA_LENS_PROFILE_MATRIX @ 2026-12-13 11:33:57.904 ====================
+Total capteurs découverts: 15
+ID=0 (1x / s5khmx) | Facing=BACK | Role=0 | LogType=0 | Cost=98 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+ID=1 (Front / s5kgd1) | Facing=FRONT | Role=1 | LogType=0 | Cost=98 | Focal=3.85mm f/2.0 | MaxJPEG=3280x2464 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=false(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: FOCUS_FIXE: AF matériel absent, éviter le trigger AF bloquant.
+ID=2 (2x / s5k2l7) | Facing=BACK | Role=20 | LogType=0 | Cost=98 | Focal=8.16mm f/2.0 | MaxJPEG=4032x3024 | RAW_CAP=false | RAW_STRM=true (GhostTrap=true) | OIS=false(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: PIEGE_RAW_FANTOME: StreamMap liste des formats RAW mais CAPABILITIES_RAW est ABSENT (provoque onConfigureFailed si surface RAW ajoutée).
+    -> QUIRK: FPS_TELEOBJECTIF: Plages limitées ([15,15], [30,30], [8,30]); [10,10] absent.
+    -> QUIRK: ZSL_DESACTIVE: Recommandé de forcer CONTROL_ENABLE_ZSL=false pour éviter blocage CamX.
+ID=3 (0.6x / imx350) | Facing=BACK | Role=21 | LogType=0 | Cost=98 | Focal=2.35mm f/2.2 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=false(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+ID=4 (Macro / ov02a10) | Facing=BACK | Role=22 | LogType=0 | Cost=98 | Focal=1.94mm f/2.4 | MaxJPEG=1600x1200 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=false(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+ID=5 (5x / ov08a10) | Facing=BACK | Role=23 | LogType=0 | Cost=98 | Focal=8.74mm f/2.0 | MaxJPEG=3264x2448 | RAW_CAP=false | RAW_STRM=true (GhostTrap=true) | OIS=true(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: PIEGE_RAW_FANTOME: StreamMap liste des formats RAW mais CAPABILITIES_RAW est ABSENT (provoque onConfigureFailed si surface RAW ajoutée).
+    -> QUIRK: FPS_TELEOBJECTIF: Plages limitées ([15,15], [30,30], [8,30]); [10,10] absent.
+    -> QUIRK: ZSL_DESACTIVE: Recommandé de forcer CONTROL_ENABLE_ZSL=false pour éviter blocage CamX.
+ID=6 (SAT-0 / xiaomi_sat) | Facing=BACK | Role=60 | LogType=2 | Cost=98 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: CAPTEUR_LOGIQUE(type=2): Wrapper SAT/Bokeh/AlgoUp.
+ID=7 (Dual-2x / dual_s5k2l7) | Facing=BACK | Role=61 | LogType=1 | Cost=98 | Focal=8.16mm f/2.0 | MaxJPEG=4032x3024 | RAW_CAP=false | RAW_STRM=true (GhostTrap=true) | OIS=false(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: PIEGE_RAW_FANTOME: StreamMap liste des formats RAW mais CAPABILITIES_RAW est ABSENT (provoque onConfigureFailed si surface RAW ajoutée).
+    -> QUIRK: CAPTEUR_LOGIQUE(type=1): Wrapper SAT/Bokeh/AlgoUp.
+ID=8 (SAT-2 / xiaomi_sat) | Facing=BACK | Role=62 | LogType=2 | Cost=98 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: CAPTEUR_LOGIQUE(type=2): Wrapper SAT/Bokeh/AlgoUp.
+ID=9 (Dual-2xB / dual_s5k2l7) | Facing=BACK | Role=63 | LogType=1 | Cost=98 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: CAPTEUR_LOGIQUE(type=1): Wrapper SAT/Bokeh/AlgoUp.
+ID=10 (SAT-120 / xiaomi_sat) | Facing=BACK | Role=120 | LogType=2 | Cost=98 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: CAPTEUR_LOGIQUE(type=2): Wrapper SAT/Bokeh/AlgoUp.
+ID=11 (SAT-180 / xiaomi_sat) | Facing=BACK | Role=180 | LogType=2 | Cost=98 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: CAPTEUR_LOGIQUE(type=2): Wrapper SAT/Bokeh/AlgoUp.
+ID=12 (Algo-0 / algoup) | Facing=BACK | Role=100 | LogType=6 | Cost=1 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: CAPTEUR_LOGIQUE(type=6): Wrapper SAT/Bokeh/AlgoUp.
+ID=13 (Algo-F / algoup) | Facing=FRONT | Role=101 | LogType=6 | Cost=1 | Focal=3.85mm f/2.0 | MaxJPEG=3280x2464 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=false(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: FOCUS_FIXE: AF matériel absent, éviter le trigger AF bloquant.
+    -> QUIRK: CAPTEUR_LOGIQUE(type=6): Wrapper SAT/Bokeh/AlgoUp.
+ID=14 (Algo-2 / algoup) | Facing=BACK | Role=102 | LogType=6 | Cost=1 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: CAPTEUR_LOGIQUE(type=6): Wrapper SAT/Bokeh/AlgoUp.
+==================== END TUCANA_LENS_PROFILE_MATRIX ====================
+[2026-12-13 11:33:57.913][BREADCRUMB][Engine=CAM2][CamID=0][Phase=CAM2_SWITCH_START] Ouverture objectif 1x (ID=0)
+[2026-12-13 11:33:57.941][BREADCRUMB][Engine=CAM2][CamID=0][Phase=CAM2_SESSION_TIER_0] Config Preview+JPEG (1440x1080)
+[2026-12-13 11:33:58.220][BREADCRUMB][Engine=CAM2][CamID=0][Phase=CAM2_STREAMING_TIER_0] Streaming actif Preview+JPEG
+
+--------------------------------------------------------------------------------
+[#2][2026-12-13 11:33:58.221][INFO][Engine=CAM2][CamID=0][Phase=CAM2_STREAMING_TIER_0]
+TITRE         : Session Camera2 active sur 1x (ID 0)
+SYMPTOME      : Streaming démarré au palier 0 [Preview+JPEG] Preview=1440x1080
+CAUSE DIRECTE : Configuration nominale (2 flux type Aperture) acceptée par le HAL.
+--------------------------------------------------------------------------------
+[2026-12-13 11:33:58.968][BREADCRUMB][Engine=CAM2][CamID=0][Phase=CAM2_FIRST_FRAME_OK] 1ère trame reçue sur 1x (ID=0)
+[2026-12-13 11:34:04.301][BREADCRUMB][Engine=CAM2][CamID=2][Phase=UI_SELECT_LENS] Sélection objectif ID=2
+[2026-12-13 11:34:04.304][BREADCRUMB][Engine=CAM2][CamID=2][Phase=CAM2_SWITCH_START] Ouverture objectif 2x (ID=2)
+[2026-12-13 11:34:04.670][BREADCRUMB][Engine=CAM2][CamID=2][Phase=CAM2_SESSION_TIER_0] Config Preview+JPEG (1440x1080)
+[2026-12-13 11:34:04.835][BREADCRUMB][Engine=CAM2][CamID=2][Phase=CAM2_STREAMING_TIER_0] Streaming actif Preview+JPEG
+
+--------------------------------------------------------------------------------
+[#3][2026-12-13 11:34:04.836][INFO][Engine=CAM2][CamID=2][Phase=CAM2_STREAMING_TIER_0]
+TITRE         : Session Camera2 active sur 2x (ID 2)
+SYMPTOME      : Streaming démarré au palier 0 [Preview+JPEG] Preview=1440x1080
+CAUSE DIRECTE : Configuration nominale (2 flux type Aperture) acceptée par le HAL.
+--------------------------------------------------------------------------------
+[2026-12-13 11:34:04.984][BREADCRUMB][Engine=CAM2][CamID=2][Phase=CAM2_FIRST_FRAME_OK] 1ère trame reçue sur 2x (ID=2)
+[2026-12-13 11:34:07.872][BREADCRUMB][Engine=CAM2][CamID=5][Phase=UI_SELECT_LENS] Sélection objectif ID=5
+[2026-12-13 11:34:07.877][BREADCRUMB][Engine=CAM2][CamID=5][Phase=CAM2_SWITCH_START] Ouverture objectif 5x (ID=5)
+[2026-12-13 11:34:08.187][BREADCRUMB][Engine=CAM2][CamID=5][Phase=CAM2_SESSION_TIER_0] Config Preview+JPEG (1440x1080)
+[2026-12-13 11:34:08.699][BREADCRUMB][Engine=CAM2][CamID=5][Phase=CAM2_STREAMING_TIER_0] Streaming actif Preview+JPEG
+
+--------------------------------------------------------------------------------
+[#4][2026-12-13 11:34:08.700][INFO][Engine=CAM2][CamID=5][Phase=CAM2_STREAMING_TIER_0]
+TITRE         : Session Camera2 active sur 5x (ID 5)
+SYMPTOME      : Streaming démarré au palier 0 [Preview+JPEG] Preview=1440x1080
+CAUSE DIRECTE : Configuration nominale (2 flux type Aperture) acceptée par le HAL.
+--------------------------------------------------------------------------------
+
+================================================================================
+OPTICA DIAGNOSTIC SESSION STARTED @ 2026-12-13 11:35:03.978
+PID=31541 | PKG=org.codeaurora.snapcam | SDK=37 (Mi Note 10/tucana)
+LOG_DESTINATION=/storage/emulated/0/OPTICA/log/optica_diagnostic.txt (SdCardTarget=true)
+================================================================================
+
+--------------------------------------------------------------------------------
+[#1][2026-12-13 11:35:04.014][FATAL][Engine=SYS][CamID=-][Phase=APP_STARTUP]
+TITRE         : Arrêt anormal session précédente détecté (EXCESSIVE_RESOURCE_USAGE)
+SYMPTOME      : Exit @2026-12-13 11:34:42.766 | PID=30073 | Status=0 | Desc=[EXCESSIVE CPU USAGE] excessive binder traffic during cached
+CAUSE DIRECTE : Processus terminé anormalement par le système (EXCESSIVE_RESOURCE_USAGE).
+SOUS-CAUSES (PROBLEME DANS LE PROBLEME) :
+  1. Importance processus=400, PSS=0KB, RSS=0KB
+  2. Description système: [EXCESSIVE CPU USAGE] excessive binder traffic during cached
+REMEDIATION   : Comparer avec le dernier [BREADCRUMB] ci-dessus dans le journal pour identifier l'action exacte qui a déclenché l'arrêt.
+DETAILS HAL / STACK :
+  | (aucune trace tombstone attachée par Android pour ce exitInfo)
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#2][2026-12-13 11:35:04.788][INFO][Engine=SYS][CamID=-][Phase=APP_STARTUP]
+TITRE         : Audit Whitelist Aux & Props Tucana
+SYMPTOME      : Package=org.codeaurora.snapcam | Whitelist=true | Root=false
+CAUSE DIRECTE : Package autorisé dans vendor.camera.aux.packagelist (org.codeaurora.snapcam,com.android.camera,org.lineageos.aperture,org.lineageos.aperture.dev).
+SOUS-CAUSES (PROBLEME DANS LE PROBLEME) :
+  1. camera.disable_zsl_mode=1
+  2. ro.mist.camera=108MP + 20MP + 12MP + 5MP + 2MP
+  3. ro.product.device=tucana
+--------------------------------------------------------------------------------
+
+==================== TUCANA_LENS_PROFILE_MATRIX @ 2026-12-13 11:35:05.038 ====================
+Total capteurs découverts: 15
+ID=0 (1x / s5khmx) | Facing=BACK | Role=0 | LogType=0 | Cost=98 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+ID=1 (Front / s5kgd1) | Facing=FRONT | Role=1 | LogType=0 | Cost=98 | Focal=3.85mm f/2.0 | MaxJPEG=3280x2464 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=false(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: FOCUS_FIXE: AF matériel absent, éviter le trigger AF bloquant.
+ID=2 (2x / s5k2l7) | Facing=BACK | Role=20 | LogType=0 | Cost=98 | Focal=8.16mm f/2.0 | MaxJPEG=4032x3024 | RAW_CAP=false | RAW_STRM=true (GhostTrap=true) | OIS=false(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: PIEGE_RAW_FANTOME: StreamMap liste des formats RAW mais CAPABILITIES_RAW est ABSENT (provoque onConfigureFailed si surface RAW ajoutée).
+    -> QUIRK: FPS_TELEOBJECTIF: Plages limitées ([15,15], [30,30], [8,30]); [10,10] absent.
+    -> QUIRK: ZSL_DESACTIVE: Recommandé de forcer CONTROL_ENABLE_ZSL=false pour éviter blocage CamX.
+ID=3 (0.6x / imx350) | Facing=BACK | Role=21 | LogType=0 | Cost=98 | Focal=2.35mm f/2.2 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=false(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+ID=4 (Macro / ov02a10) | Facing=BACK | Role=22 | LogType=0 | Cost=98 | Focal=1.94mm f/2.4 | MaxJPEG=1600x1200 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=false(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+ID=5 (5x / ov08a10) | Facing=BACK | Role=23 | LogType=0 | Cost=98 | Focal=8.74mm f/2.0 | MaxJPEG=3264x2448 | RAW_CAP=false | RAW_STRM=true (GhostTrap=true) | OIS=true(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: PIEGE_RAW_FANTOME: StreamMap liste des formats RAW mais CAPABILITIES_RAW est ABSENT (provoque onConfigureFailed si surface RAW ajoutée).
+    -> QUIRK: FPS_TELEOBJECTIF: Plages limitées ([15,15], [30,30], [8,30]); [10,10] absent.
+    -> QUIRK: ZSL_DESACTIVE: Recommandé de forcer CONTROL_ENABLE_ZSL=false pour éviter blocage CamX.
+ID=6 (SAT-0 / xiaomi_sat) | Facing=BACK | Role=60 | LogType=2 | Cost=98 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: CAPTEUR_LOGIQUE(type=2): Wrapper SAT/Bokeh/AlgoUp.
+ID=7 (Dual-2x / dual_s5k2l7) | Facing=BACK | Role=61 | LogType=1 | Cost=98 | Focal=8.16mm f/2.0 | MaxJPEG=4032x3024 | RAW_CAP=false | RAW_STRM=true (GhostTrap=true) | OIS=false(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: PIEGE_RAW_FANTOME: StreamMap liste des formats RAW mais CAPABILITIES_RAW est ABSENT (provoque onConfigureFailed si surface RAW ajoutée).
+    -> QUIRK: CAPTEUR_LOGIQUE(type=1): Wrapper SAT/Bokeh/AlgoUp.
+ID=8 (SAT-2 / xiaomi_sat) | Facing=BACK | Role=62 | LogType=2 | Cost=98 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: CAPTEUR_LOGIQUE(type=2): Wrapper SAT/Bokeh/AlgoUp.
+ID=9 (Dual-2xB / dual_s5k2l7) | Facing=BACK | Role=63 | LogType=1 | Cost=98 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: CAPTEUR_LOGIQUE(type=1): Wrapper SAT/Bokeh/AlgoUp.
+ID=10 (SAT-120 / xiaomi_sat) | Facing=BACK | Role=120 | LogType=2 | Cost=98 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: CAPTEUR_LOGIQUE(type=2): Wrapper SAT/Bokeh/AlgoUp.
+ID=11 (SAT-180 / xiaomi_sat) | Facing=BACK | Role=180 | LogType=2 | Cost=98 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: CAPTEUR_LOGIQUE(type=2): Wrapper SAT/Bokeh/AlgoUp.
+ID=12 (Algo-0 / algoup) | Facing=BACK | Role=100 | LogType=6 | Cost=1 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: CAPTEUR_LOGIQUE(type=6): Wrapper SAT/Bokeh/AlgoUp.
+ID=13 (Algo-F / algoup) | Facing=FRONT | Role=101 | LogType=6 | Cost=1 | Focal=3.85mm f/2.0 | MaxJPEG=3280x2464 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=false(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: FOCUS_FIXE: AF matériel absent, éviter le trigger AF bloquant.
+    -> QUIRK: CAPTEUR_LOGIQUE(type=6): Wrapper SAT/Bokeh/AlgoUp.
+ID=14 (Algo-2 / algoup) | Facing=BACK | Role=102 | LogType=6 | Cost=1 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: CAPTEUR_LOGIQUE(type=6): Wrapper SAT/Bokeh/AlgoUp.
+==================== END TUCANA_LENS_PROFILE_MATRIX ====================
+[2026-12-13 11:35:05.050][BREADCRUMB][Engine=CAM2][CamID=0][Phase=CAM2_SWITCH_START] Ouverture objectif 1x (ID=0)
+[2026-12-13 11:35:05.105][BREADCRUMB][Engine=CAM2][CamID=0][Phase=CAM2_SESSION_TIER_0] Config Preview+JPEG (1440x1080)
+[2026-12-13 11:35:05.366][BREADCRUMB][Engine=CAM2][CamID=0][Phase=CAM2_STREAMING_TIER_0] Streaming actif Preview+JPEG
+
+--------------------------------------------------------------------------------
+[#3][2026-12-13 11:35:05.371][INFO][Engine=CAM2][CamID=0][Phase=CAM2_STREAMING_TIER_0]
+TITRE         : Session Camera2 active sur 1x (ID 0)
+SYMPTOME      : Streaming démarré au palier 0 [Preview+JPEG] Preview=1440x1080
+CAUSE DIRECTE : Configuration nominale (2 flux type Aperture) acceptée par le HAL.
+--------------------------------------------------------------------------------
+[2026-12-13 11:35:05.539][BREADCRUMB][Engine=CAM2][CamID=0][Phase=CAM2_FIRST_FRAME_OK] 1ère trame reçue sur 1x (ID=0)
+[2026-12-13 11:35:06.568][BREADCRUMB][Engine=CAM2][CamID=3][Phase=UI_SELECT_LENS] Sélection objectif ID=3
+[2026-12-13 11:35:06.580][BREADCRUMB][Engine=CAM2][CamID=3][Phase=CAM2_SWITCH_START] Ouverture objectif 0.6x (ID=3)
+[2026-12-13 11:35:06.975][BREADCRUMB][Engine=CAM2][CamID=3][Phase=CAM2_SESSION_TIER_0] Config Preview+JPEG (1440x1080)
+[2026-12-13 11:35:07.148][BREADCRUMB][Engine=CAM2][CamID=3][Phase=CAM2_STREAMING_TIER_0] Streaming actif Preview+JPEG
+
+--------------------------------------------------------------------------------
+[#4][2026-12-13 11:35:07.154][INFO][Engine=CAM2][CamID=3][Phase=CAM2_STREAMING_TIER_0]
+TITRE         : Session Camera2 active sur 0.6x (ID 3)
+SYMPTOME      : Streaming démarré au palier 0 [Preview+JPEG] Preview=1440x1080
+CAUSE DIRECTE : Configuration nominale (2 flux type Aperture) acceptée par le HAL.
+--------------------------------------------------------------------------------
+[2026-12-13 11:35:07.299][BREADCRUMB][Engine=CAM2][CamID=3][Phase=CAM2_FIRST_FRAME_OK] 1ère trame reçue sur 0.6x (ID=3)
+[2026-12-13 11:35:11.592][BREADCRUMB][Engine=CAM2][CamID=5][Phase=UI_SELECT_LENS] Sélection objectif ID=5
+[2026-12-13 11:35:11.599][BREADCRUMB][Engine=CAM2][CamID=5][Phase=CAM2_SWITCH_START] Ouverture objectif 5x (ID=5)
+[2026-12-13 11:35:11.923][BREADCRUMB][Engine=CAM2][CamID=5][Phase=CAM2_SESSION_TIER_0] Config Preview+JPEG (1440x1080)
+[2026-12-13 11:35:12.439][BREADCRUMB][Engine=CAM2][CamID=5][Phase=CAM2_STREAMING_TIER_0] Streaming actif Preview+JPEG
+
+--------------------------------------------------------------------------------
+[#5][2026-12-13 11:35:12.446][INFO][Engine=CAM2][CamID=5][Phase=CAM2_STREAMING_TIER_0]
+TITRE         : Session Camera2 active sur 5x (ID 5)
+SYMPTOME      : Streaming démarré au palier 0 [Preview+JPEG] Preview=1440x1080
+CAUSE DIRECTE : Configuration nominale (2 flux type Aperture) acceptée par le HAL.
+--------------------------------------------------------------------------------
+[2026-12-13 11:35:28.213][BREADCRUMB][Engine=CAMX][CamID=5][Phase=UI_SWITCH_ENGINE] Bascule moteur vers CAMX
+
+================================================================================
+OPTICA DIAGNOSTIC SESSION STARTED @ 2026-12-13 11:35:56.450
+PID=31678 | PKG=org.codeaurora.snapcam | SDK=37 (Mi Note 10/tucana)
+LOG_DESTINATION=/storage/emulated/0/OPTICA/log/optica_diagnostic.txt (SdCardTarget=true)
+================================================================================
+
+--------------------------------------------------------------------------------
+[#1][2026-12-13 11:35:57.296][INFO][Engine=SYS][CamID=-][Phase=APP_STARTUP]
+TITRE         : Audit Whitelist Aux & Props Tucana
+SYMPTOME      : Package=org.codeaurora.snapcam | Whitelist=true | Root=false
+CAUSE DIRECTE : Package autorisé dans vendor.camera.aux.packagelist (org.codeaurora.snapcam,com.android.camera,org.lineageos.aperture,org.lineageos.aperture.dev).
+SOUS-CAUSES (PROBLEME DANS LE PROBLEME) :
+  1. camera.disable_zsl_mode=1
+  2. ro.mist.camera=108MP + 20MP + 12MP + 5MP + 2MP
+  3. ro.product.device=tucana
+--------------------------------------------------------------------------------
+
+==================== TUCANA_LENS_PROFILE_MATRIX @ 2026-12-13 11:35:57.523 ====================
+Total capteurs découverts: 15
+ID=0 (1x / s5khmx) | Facing=BACK | Role=0 | LogType=0 | Cost=98 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+ID=1 (Front / s5kgd1) | Facing=FRONT | Role=1 | LogType=0 | Cost=98 | Focal=3.85mm f/2.0 | MaxJPEG=3280x2464 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=false(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: FOCUS_FIXE: AF matériel absent, éviter le trigger AF bloquant.
+ID=2 (2x / s5k2l7) | Facing=BACK | Role=20 | LogType=0 | Cost=98 | Focal=8.16mm f/2.0 | MaxJPEG=4032x3024 | RAW_CAP=false | RAW_STRM=true (GhostTrap=true) | OIS=false(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: PIEGE_RAW_FANTOME: StreamMap liste des formats RAW mais CAPABILITIES_RAW est ABSENT (provoque onConfigureFailed si surface RAW ajoutée).
+    -> QUIRK: FPS_TELEOBJECTIF: Plages limitées ([15,15], [30,30], [8,30]); [10,10] absent.
+    -> QUIRK: ZSL_DESACTIVE: Recommandé de forcer CONTROL_ENABLE_ZSL=false pour éviter blocage CamX.
+ID=3 (0.6x / imx350) | Facing=BACK | Role=21 | LogType=0 | Cost=98 | Focal=2.35mm f/2.2 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=false(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+ID=4 (Macro / ov02a10) | Facing=BACK | Role=22 | LogType=0 | Cost=98 | Focal=1.94mm f/2.4 | MaxJPEG=1600x1200 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=false(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+ID=5 (5x / ov08a10) | Facing=BACK | Role=23 | LogType=0 | Cost=98 | Focal=8.74mm f/2.0 | MaxJPEG=3264x2448 | RAW_CAP=false | RAW_STRM=true (GhostTrap=true) | OIS=true(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: PIEGE_RAW_FANTOME: StreamMap liste des formats RAW mais CAPABILITIES_RAW est ABSENT (provoque onConfigureFailed si surface RAW ajoutée).
+    -> QUIRK: FPS_TELEOBJECTIF: Plages limitées ([15,15], [30,30], [8,30]); [10,10] absent.
+    -> QUIRK: ZSL_DESACTIVE: Recommandé de forcer CONTROL_ENABLE_ZSL=false pour éviter blocage CamX.
+ID=6 (SAT-0 / xiaomi_sat) | Facing=BACK | Role=60 | LogType=2 | Cost=98 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: CAPTEUR_LOGIQUE(type=2): Wrapper SAT/Bokeh/AlgoUp.
+ID=7 (Dual-2x / dual_s5k2l7) | Facing=BACK | Role=61 | LogType=1 | Cost=98 | Focal=8.16mm f/2.0 | MaxJPEG=4032x3024 | RAW_CAP=false | RAW_STRM=true (GhostTrap=true) | OIS=false(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: PIEGE_RAW_FANTOME: StreamMap liste des formats RAW mais CAPABILITIES_RAW est ABSENT (provoque onConfigureFailed si surface RAW ajoutée).
+    -> QUIRK: CAPTEUR_LOGIQUE(type=1): Wrapper SAT/Bokeh/AlgoUp.
+ID=8 (SAT-2 / xiaomi_sat) | Facing=BACK | Role=62 | LogType=2 | Cost=98 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: CAPTEUR_LOGIQUE(type=2): Wrapper SAT/Bokeh/AlgoUp.
+ID=9 (Dual-2xB / dual_s5k2l7) | Facing=BACK | Role=63 | LogType=1 | Cost=98 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: CAPTEUR_LOGIQUE(type=1): Wrapper SAT/Bokeh/AlgoUp.
+ID=10 (SAT-120 / xiaomi_sat) | Facing=BACK | Role=120 | LogType=2 | Cost=98 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: CAPTEUR_LOGIQUE(type=2): Wrapper SAT/Bokeh/AlgoUp.
+ID=11 (SAT-180 / xiaomi_sat) | Facing=BACK | Role=180 | LogType=2 | Cost=98 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: CAPTEUR_LOGIQUE(type=2): Wrapper SAT/Bokeh/AlgoUp.
+ID=12 (Algo-0 / algoup) | Facing=BACK | Role=100 | LogType=6 | Cost=1 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: CAPTEUR_LOGIQUE(type=6): Wrapper SAT/Bokeh/AlgoUp.
+ID=13 (Algo-F / algoup) | Facing=FRONT | Role=101 | LogType=6 | Cost=1 | Focal=3.85mm f/2.0 | MaxJPEG=3280x2464 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=false(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: FOCUS_FIXE: AF matériel absent, éviter le trigger AF bloquant.
+    -> QUIRK: CAPTEUR_LOGIQUE(type=6): Wrapper SAT/Bokeh/AlgoUp.
+ID=14 (Algo-2 / algoup) | Facing=BACK | Role=102 | LogType=6 | Cost=1 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: CAPTEUR_LOGIQUE(type=6): Wrapper SAT/Bokeh/AlgoUp.
+==================== END TUCANA_LENS_PROFILE_MATRIX ====================
+[2026-12-13 11:35:57.532][BREADCRUMB][Engine=CAM2][CamID=0][Phase=CAM2_SWITCH_START] Ouverture objectif 1x (ID=0)
+[2026-12-13 11:35:57.575][BREADCRUMB][Engine=CAM2][CamID=0][Phase=CAM2_SESSION_TIER_0] Config Preview+JPEG (1440x1080)
+[2026-12-13 11:35:57.873][BREADCRUMB][Engine=CAM2][CamID=0][Phase=CAM2_STREAMING_TIER_0] Streaming actif Preview+JPEG
+
+--------------------------------------------------------------------------------
+[#2][2026-12-13 11:35:57.910][INFO][Engine=CAM2][CamID=0][Phase=CAM2_STREAMING_TIER_0]
+TITRE         : Session Camera2 active sur 1x (ID 0)
+SYMPTOME      : Streaming démarré au palier 0 [Preview+JPEG] Preview=1440x1080
+CAUSE DIRECTE : Configuration nominale (2 flux type Aperture) acceptée par le HAL.
+--------------------------------------------------------------------------------
+[2026-12-13 11:35:58.039][BREADCRUMB][Engine=CAM2][CamID=0][Phase=CAM2_FIRST_FRAME_OK] 1ère trame reçue sur 1x (ID=0)
+[2026-12-13 11:36:01.728][BREADCRUMB][Engine=CAMX][CamID=0][Phase=UI_SWITCH_ENGINE] Bascule moteur vers CAMX
+
+--------------------------------------------------------------------------------
+[#3][2026-12-13 11:36:02.081][INFO][Engine=CAMX][CamID=0][Phase=UI_SWITCH_ENGINE]
+TITRE         : Bascule Moteur -> CAMX
+SYMPTOME      : Changement de moteur sur l'objectif ID 0
+CAUSE DIRECTE : Action utilisateur pour comparer Camera2 vs CameraX.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#4][2026-12-13 11:36:02.205][FATAL][Engine=CAMX][CamID=0][Phase=UNCAUGHT_CRASH]
+TITRE         : CRASH FATAL NON CAPTURE (IllegalStateException)
+SYMPTOME      : Arrêt brutal sur le thread 'DefaultDispatcher-worker-3' : Not in application's main thread
+CAUSE DIRECTE : Niveau 0: java.lang.IllegalStateException: Not in application's main thread
+SOUS-CAUSES (PROBLEME DANS LE PROBLEME) :
+  1. Caméra active lors du crash: ID=0, Moteur=CAMX
+  2. Dernière phase avant crash: CAMX_BIND_TIER_0
+REMEDIATION   : Consulter la trace complète ci-dessous pour identifier le composant responsable.
+DETAILS HAL / STACK :
+  | === STACKTRACE ===
+  | java.lang.IllegalStateException: Not in application's main thread
+  | 	at androidx.core.util.Preconditions.checkState(Preconditions.java:169)
+  | 	at androidx.camera.core.impl.utils.Threads.checkMainThread(Threads.java:55)
+  | 	at androidx.camera.view.PreviewView.getSurfaceProvider(PreviewView.java:462)
+  | 	at com.example.camera.CameraXEngine.openLens(CameraXEngine.kt:167)
+  | 	at com.example.camera.CameraXEngine$openLens$1.invokeSuspend(CameraXEngine.kt:19)
+  | 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+  | 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+  | 	at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:124)
+  | 	at kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:89)
+  | 	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:586)
+  | 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:820)
+  | 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:717)
+  | 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+  | 	Suppressed: kotlinx.coroutines.internal.DiagnosticCoroutineContextException: [StandaloneCoroutine{Cancelling}@439d30d, Dispatchers.IO]
+  | 
+--------------------------------------------------------------------------------
+
+==================== PRE_CRASH_LOGCAT @ 2026-12-13 11:36:02.318 ====================
+--------- beginning of main
+12-13 11:35:56.829 I/CameraManagerGlobal(31678): Connecting to camera service
+12-13 11:35:57.304 I/OpticaLogger(31678): [null] Audit Whitelist Aux & Props Tucana: Package=org.codeaurora.snapcam | Whitelist=true | Root=false
+12-13 11:35:57.541 D/OpticaLogger(31678): [0][CAM2_SWITCH_START] Ouverture objectif 1x (ID=0)
+12-13 11:35:57.579 D/OpticaLogger(31678): [0][CAM2_SESSION_TIER_0] Config Preview+JPEG (1440x1080)
+12-13 11:35:57.910 D/OpticaLogger(31678): [0][CAM2_STREAMING_TIER_0] Streaming actif Preview+JPEG
+12-13 11:35:57.916 I/OpticaLogger(31678): [0] Session Camera2 active sur 1x (ID 0): Streaming démarré au palier 0 [Preview+JPEG] Preview=1440x1080
+12-13 11:35:58.049 D/OpticaLogger(31678): [0][CAM2_FIRST_FRAME_OK] 1ère trame reçue sur 1x (ID=0)
+12-13 11:36:01.737 D/OpticaLogger(31678): [0][UI_SWITCH_ENGINE] Bascule moteur vers CAMX
+12-13 11:36:01.757 D/CameraX (31678): QuirkSettings from app metadata: null
+12-13 11:36:01.757 D/CameraX (31678): QuirkSettings by default: QuirkSettings{enabledWhenDeviceHasQuirk=true, forceEnabledQuirks=[], forceDisabledQuirks=[]}
+12-13 11:36:02.087 I/OpticaLogger(31678): [0] Bascule Moteur -> CAMX: Changement de moteur sur l'objectif ID 0
+12-13 11:36:02.214 E/OpticaLogger(31678): [0] CRASH FATAL NON CAPTURE (IllegalStateException): Arrêt brutal sur le thread 'DefaultDispatcher-worker-3' : Not in application's main thread -> Niveau 0: java.lang.IllegalStateException: Not in application's main thread
+==================== END PRE_CRASH_LOGCAT ====================
+
+================================================================================
+OPTICA DIAGNOSTIC SESSION STARTED @ 2026-12-13 11:36:04.237
+PID=31903 | PKG=org.codeaurora.snapcam | SDK=37 (Mi Note 10/tucana)
+LOG_DESTINATION=/storage/emulated/0/OPTICA/log/optica_diagnostic.txt (SdCardTarget=true)
+================================================================================
+
+--------------------------------------------------------------------------------
+[#1][2026-12-13 11:36:04.279][FATAL][Engine=SYS][CamID=-][Phase=APP_STARTUP]
+TITRE         : Arrêt anormal session précédente détecté (CRASH_JVM)
+SYMPTOME      : Exit @2026-12-13 11:36:02.332 | PID=31678 | Status=0 | Desc=crash
+CAUSE DIRECTE : Exception JVM fatale lors de l'exécution précédente.
+SOUS-CAUSES (PROBLEME DANS LE PROBLEME) :
+  1. Importance processus=100, PSS=0KB, RSS=0KB
+  2. Description système: crash
+REMEDIATION   : Comparer avec le dernier [BREADCRUMB] ci-dessus dans le journal pour identifier l'action exacte qui a déclenché l'arrêt.
+DETAILS HAL / STACK :
+  | (aucune trace tombstone attachée par Android pour ce exitInfo)
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#2][2026-12-13 11:36:05.097][INFO][Engine=SYS][CamID=-][Phase=APP_STARTUP]
+TITRE         : Audit Whitelist Aux & Props Tucana
+SYMPTOME      : Package=org.codeaurora.snapcam | Whitelist=true | Root=false
+CAUSE DIRECTE : Package autorisé dans vendor.camera.aux.packagelist (org.codeaurora.snapcam,com.android.camera,org.lineageos.aperture,org.lineageos.aperture.dev).
+SOUS-CAUSES (PROBLEME DANS LE PROBLEME) :
+  1. camera.disable_zsl_mode=1
+  2. ro.mist.camera=108MP + 20MP + 12MP + 5MP + 2MP
+  3. ro.product.device=tucana
+--------------------------------------------------------------------------------
+
+==================== PREVIOUS_SESSION_CRASH_LOGCAT @ 2026-12-13 11:36:05.204 ====================
+--------- beginning of crash
+12-13 11:36:02.327 E/AndroidRuntime(31678): FATAL EXCEPTION: DefaultDispatcher-worker-3
+12-13 11:36:02.327 E/AndroidRuntime(31678): Process: org.codeaurora.snapcam, PID: 31678
+12-13 11:36:02.327 E/AndroidRuntime(31678): java.lang.IllegalStateException: Not in application's main thread
+12-13 11:36:02.327 E/AndroidRuntime(31678): 	at androidx.core.util.Preconditions.checkState(Preconditions.java:169)
+12-13 11:36:02.327 E/AndroidRuntime(31678): 	at androidx.camera.core.impl.utils.Threads.checkMainThread(Threads.java:55)
+12-13 11:36:02.327 E/AndroidRuntime(31678): 	at androidx.camera.view.PreviewView.getSurfaceProvider(PreviewView.java:462)
+12-13 11:36:02.327 E/AndroidRuntime(31678): 	at com.example.camera.CameraXEngine.openLens(CameraXEngine.kt:167)
+12-13 11:36:02.327 E/AndroidRuntime(31678): 	at com.example.camera.CameraXEngine$openLens$1.invokeSuspend(CameraXEngine.kt:19)
+12-13 11:36:02.327 E/AndroidRuntime(31678): 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+12-13 11:36:02.327 E/AndroidRuntime(31678): 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+12-13 11:36:02.327 E/AndroidRuntime(31678): 	at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:124)
+12-13 11:36:02.327 E/AndroidRuntime(31678): 	at kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:89)
+12-13 11:36:02.327 E/AndroidRuntime(31678): 	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:586)
+12-13 11:36:02.327 E/AndroidRuntime(31678): 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:820)
+12-13 11:36:02.327 E/AndroidRuntime(31678): 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:717)
+12-13 11:36:02.327 E/AndroidRuntime(31678): 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-13 11:36:02.327 E/AndroidRuntime(31678): 	Suppressed: kotlinx.coroutines.internal.DiagnosticCoroutineContextException: [StandaloneCoroutine{Cancelling}@439d30d, Dispatchers.IO]
+==================== END PREVIOUS_SESSION_CRASH_LOGCAT ====================
+
+==================== TUCANA_LENS_PROFILE_MATRIX @ 2026-12-13 11:36:05.375 ====================
+Total capteurs découverts: 15
+ID=0 (1x / s5khmx) | Facing=BACK | Role=0 | LogType=0 | Cost=98 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+ID=1 (Front / s5kgd1) | Facing=FRONT | Role=1 | LogType=0 | Cost=98 | Focal=3.85mm f/2.0 | MaxJPEG=3280x2464 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=false(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: FOCUS_FIXE: AF matériel absent, éviter le trigger AF bloquant.
+ID=2 (2x / s5k2l7) | Facing=BACK | Role=20 | LogType=0 | Cost=98 | Focal=8.16mm f/2.0 | MaxJPEG=4032x3024 | RAW_CAP=false | RAW_STRM=true (GhostTrap=true) | OIS=false(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: PIEGE_RAW_FANTOME: StreamMap liste des formats RAW mais CAPABILITIES_RAW est ABSENT (provoque onConfigureFailed si surface RAW ajoutée).
+    -> QUIRK: FPS_TELEOBJECTIF: Plages limitées ([15,15], [30,30], [8,30]); [10,10] absent.
+    -> QUIRK: ZSL_DESACTIVE: Recommandé de forcer CONTROL_ENABLE_ZSL=false pour éviter blocage CamX.
+ID=3 (0.6x / imx350) | Facing=BACK | Role=21 | LogType=0 | Cost=98 | Focal=2.35mm f/2.2 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=false(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+ID=4 (Macro / ov02a10) | Facing=BACK | Role=22 | LogType=0 | Cost=98 | Focal=1.94mm f/2.4 | MaxJPEG=1600x1200 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=false(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+ID=5 (5x / ov08a10) | Facing=BACK | Role=23 | LogType=0 | Cost=98 | Focal=8.74mm f/2.0 | MaxJPEG=3264x2448 | RAW_CAP=false | RAW_STRM=true (GhostTrap=true) | OIS=true(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: PIEGE_RAW_FANTOME: StreamMap liste des formats RAW mais CAPABILITIES_RAW est ABSENT (provoque onConfigureFailed si surface RAW ajoutée).
+    -> QUIRK: FPS_TELEOBJECTIF: Plages limitées ([15,15], [30,30], [8,30]); [10,10] absent.
+    -> QUIRK: ZSL_DESACTIVE: Recommandé de forcer CONTROL_ENABLE_ZSL=false pour éviter blocage CamX.
+ID=6 (SAT-0 / xiaomi_sat) | Facing=BACK | Role=60 | LogType=2 | Cost=98 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: CAPTEUR_LOGIQUE(type=2): Wrapper SAT/Bokeh/AlgoUp.
+ID=7 (Dual-2x / dual_s5k2l7) | Facing=BACK | Role=61 | LogType=1 | Cost=98 | Focal=8.16mm f/2.0 | MaxJPEG=4032x3024 | RAW_CAP=false | RAW_STRM=true (GhostTrap=true) | OIS=false(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: PIEGE_RAW_FANTOME: StreamMap liste des formats RAW mais CAPABILITIES_RAW est ABSENT (provoque onConfigureFailed si surface RAW ajoutée).
+    -> QUIRK: CAPTEUR_LOGIQUE(type=1): Wrapper SAT/Bokeh/AlgoUp.
+ID=8 (SAT-2 / xiaomi_sat) | Facing=BACK | Role=62 | LogType=2 | Cost=98 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: CAPTEUR_LOGIQUE(type=2): Wrapper SAT/Bokeh/AlgoUp.
+ID=9 (Dual-2xB / dual_s5k2l7) | Facing=BACK | Role=63 | LogType=1 | Cost=98 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: CAPTEUR_LOGIQUE(type=1): Wrapper SAT/Bokeh/AlgoUp.
+ID=10 (SAT-120 / xiaomi_sat) | Facing=BACK | Role=120 | LogType=2 | Cost=98 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: CAPTEUR_LOGIQUE(type=2): Wrapper SAT/Bokeh/AlgoUp.
+ID=11 (SAT-180 / xiaomi_sat) | Facing=BACK | Role=180 | LogType=2 | Cost=98 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: CAPTEUR_LOGIQUE(type=2): Wrapper SAT/Bokeh/AlgoUp.
+ID=12 (Algo-0 / algoup) | Facing=BACK | Role=100 | LogType=6 | Cost=1 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: CAPTEUR_LOGIQUE(type=6): Wrapper SAT/Bokeh/AlgoUp.
+ID=13 (Algo-F / algoup) | Facing=FRONT | Role=101 | LogType=6 | Cost=1 | Focal=3.85mm f/2.0 | MaxJPEG=3280x2464 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=false(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: FOCUS_FIXE: AF matériel absent, éviter le trigger AF bloquant.
+    -> QUIRK: CAPTEUR_LOGIQUE(type=6): Wrapper SAT/Bokeh/AlgoUp.
+ID=14 (Algo-2 / algoup) | Facing=BACK | Role=102 | LogType=6 | Cost=1 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: CAPTEUR_LOGIQUE(type=6): Wrapper SAT/Bokeh/AlgoUp.
+==================== END TUCANA_LENS_PROFILE_MATRIX ====================
+[2026-12-13 11:36:05.389][BREADCRUMB][Engine=CAM2][CamID=0][Phase=CAM2_SWITCH_START] Ouverture objectif 1x (ID=0)
+[2026-12-13 11:36:05.435][BREADCRUMB][Engine=CAM2][CamID=0][Phase=CAM2_SESSION_TIER_0] Config Preview+JPEG (1440x1080)
+[2026-12-13 11:36:05.751][BREADCRUMB][Engine=CAM2][CamID=0][Phase=CAM2_STREAMING_TIER_0] Streaming actif Preview+JPEG
+
+--------------------------------------------------------------------------------
+[#3][2026-12-13 11:36:05.756][INFO][Engine=CAM2][CamID=0][Phase=CAM2_STREAMING_TIER_0]
+TITRE         : Session Camera2 active sur 1x (ID 0)
+SYMPTOME      : Streaming démarré au palier 0 [Preview+JPEG] Preview=1440x1080
+CAUSE DIRECTE : Configuration nominale (2 flux type Aperture) acceptée par le HAL.
+--------------------------------------------------------------------------------
+[2026-12-13 11:36:05.921][BREADCRUMB][Engine=CAM2][CamID=0][Phase=CAM2_FIRST_FRAME_OK] 1ère trame reçue sur 1x (ID=0)
+[2026-12-13 11:36:07.028][BREADCRUMB][Engine=CAM2][CamID=5][Phase=UI_SELECT_LENS] Sélection objectif ID=5
+[2026-12-13 11:36:07.033][BREADCRUMB][Engine=CAM2][CamID=5][Phase=CAM2_SWITCH_START] Ouverture objectif 5x (ID=5)
+[2026-12-13 11:36:07.420][BREADCRUMB][Engine=CAM2][CamID=5][Phase=CAM2_SESSION_TIER_0] Config Preview+JPEG (1440x1080)
+[2026-12-13 11:36:07.931][BREADCRUMB][Engine=CAM2][CamID=5][Phase=CAM2_STREAMING_TIER_0] Streaming actif Preview+JPEG
+
+--------------------------------------------------------------------------------
+[#4][2026-12-13 11:36:07.940][INFO][Engine=CAM2][CamID=5][Phase=CAM2_STREAMING_TIER_0]
+TITRE         : Session Camera2 active sur 5x (ID 5)
+SYMPTOME      : Streaming démarré au palier 0 [Preview+JPEG] Preview=1440x1080
+CAUSE DIRECTE : Configuration nominale (2 flux type Aperture) acceptée par le HAL.
+--------------------------------------------------------------------------------
+[2026-12-13 11:36:13.231][BREADCRUMB][Engine=CAM2][CamID=4][Phase=UI_SELECT_LENS] Sélection objectif ID=4
+[2026-12-13 11:36:13.240][BREADCRUMB][Engine=CAM2][CamID=4][Phase=CAM2_SWITCH_START] Ouverture objectif Macro (ID=4)

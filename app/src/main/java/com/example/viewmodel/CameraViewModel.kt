@@ -187,12 +187,14 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
         camera2Engine.onSurfaceDestroyedBlocking(surfaceView)
         if (boundSurfaceView === surfaceView) {
             boundSurfaceView = null
-        }
-        desiredRequestVersion.incrementAndGet()
-        viewModelScope.launch(Dispatchers.IO) {
-            engineOpMutex.withLock {
-                if (boundSurfaceView == null) {
-                    camera2Engine.release()
+            if (_engineMode.value == EngineMode.CAMERA2) {
+                desiredRequestVersion.incrementAndGet()
+                viewModelScope.launch(Dispatchers.IO) {
+                    engineOpMutex.withLock {
+                        if (boundSurfaceView == null && _engineMode.value == EngineMode.CAMERA2) {
+                            camera2Engine.release()
+                        }
+                    }
                 }
             }
         }
@@ -403,6 +405,23 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
                 LensTestBadge.WORKING
             }
             updateBadge(profile.id, badge)
+        } else if (mode == EngineMode.CAMERA2 &&
+            boundSurfaceView?.holder?.surface?.isValid == true &&
+            desiredRequestVersion.get() != 0L &&
+            cameraXEngine.isCameraAvailableInCameraX(profile.id)
+        ) {
+            SingleLogFileWriter.logEvent(
+                severity = DiagnosticSeverity.WARN,
+                title = "Bascule auto CAM2 -> CAMX sur ID ${profile.id}",
+                symptom = "Camera2 n'a reçu aucune trame exploitable sur ${profile.displayShort} (ID ${profile.id}).",
+                directCause = "Tentative de récupération automatique via CameraX qui gère son propre graphe de surfaces.",
+                engine = EngineMode.CAMERAX,
+                cameraId = profile.id
+            )
+            camera2Engine.release()
+            boundSurfaceView = null
+            _statusToast.value = "CAM2 bloqué sur ID ${profile.id} → bascule auto CAMX"
+            _engineMode.value = EngineMode.CAMERAX
         } else if ((mode == EngineMode.CAMERA2 && boundSurfaceView?.holder?.surface?.isValid == true) ||
             (mode == EngineMode.CAMERAX && boundPreviewView != null)
         ) {

@@ -76,6 +76,7 @@ class Camera2Engine(
     private var activeSurfaceView: SurfaceView? = null
     private var previewSurface: Surface? = null
     private var jpegReader: ImageReader? = null
+    private var yuvReader: ImageReader? = null
     private var rawReader: ImageReader? = null
 
     private var mediaRecorder: MediaRecorder? = null
@@ -89,8 +90,11 @@ class Camera2Engine(
     private var activeFpsRange: Range<Int>? = null
     private var activeFallbackTier: Int = 0
     private var activeRawStream: Boolean = false
+    private var activeMinimalControls: Boolean = false
 
     private val frameCounter = AtomicLong(0L)
+    @Volatile
+    private var pendingFirstFrameSignal: CompletableDeferred<Boolean>? = null
 
     private val _sessionState = MutableStateFlow<EngineSessionState>(EngineSessionState.Idle)
     val sessionState: StateFlow<EngineSessionState> = _sessionState.asStateFlow()
@@ -104,19 +108,22 @@ class Camera2Engine(
     fun getCurrentLensId(): String? = currentProfile?.id
 
     /**
-     * Called synchronously on Main thread inside SurfaceHolder.Callback.surfaceDestroyed.
-     * Ensures the HAL session stops submitting buffers before Android destroys the Surface.
+     * Called inside SurfaceHolder.Callback.surfaceDestroyed on Main thread.
+     * Clears references immediately and closes the HAL session off-main so a wedged
+     * cameraserver never triggers a 5s ANR on the UI thread.
      */
     fun onSurfaceDestroyedBlocking(surfaceView: SurfaceView) {
         if (activeSurfaceView === surfaceView || previewSurface === surfaceView.holder.surface) {
             surfaceDetachedFlag.set(true)
+            pendingFirstFrameSignal?.complete(false)
             previewSurface = null
             activeSurfaceView = null
             val sess = captureSession
             captureSession = null
             if (sess != null) {
-                runCatching { sess.stopRepeating() }
-                runCatching { sess.close() }
+                engineScope.launch(Dispatchers.IO) {
+                    runCatching { sess.close() }
+                }
             }
         }
     }
@@ -197,14 +204,23 @@ class Camera2Engine(
         )
 
         if (!success) {
+            val framesZero = frameCounter.get() == 0L
             val event = SingleLogFileWriter.logEvent(
                 severity = DiagnosticSeverity.ERROR,
-                title = "Tous les paliers de session ont échoué sur ID ${profile.id}",
-                symptom = "Échec des paliers sur ${profile.displayName} (${profile.sensorName})",
-                directCause = "Aucune combinaison de surfaces acceptée par le HAL CamX.",
+                title = if (framesZero) {
+                    "0 trame reçue sur tous les paliers ID ${profile.id}"
+                } else {
+                    "Tous les paliers de session ont échoué sur ID ${profile.id}"
+                },
+                symptom = "Échec des paliers (0..3) sur ${profile.displayName} (${profile.sensorName})",
+                directCause = if (framesZero) {
+                    "Le HAL CamX accepte la configuration mais ne délivre aucune trame sur ${profile.sensorName} (ID ${profile.id})."
+                } else {
+                    "Aucune combinaison de surfaces acceptée par le HAL CamX."
+                },
                 nestedCauses = listOf(
                     "Vérifiez les détails des paliers précédents dans ce log.",
-                    "Si le capteur est bloqué au niveau HAL, tentez une capture root 'dumpsys media.camera' et basculez sur CameraX."
+                    "Si exposé à CameraX, bascule automatique ou manuelle vers CAMX recommandée."
                 ),
                 engine = EngineMode.CAMERA2,
                 cameraId = profile.id
@@ -393,30 +409,39 @@ class Camera2Engine(
             )
         }
 
-        // Aperture-aligned preview sizes: 1440x1080 (or 1280x960) 4:3 with strictly 2 streams (Preview + JPEG)
+        // Aperture-aligned preview sizes: 1440x1080 (or 1280x960) 4:3
         val fullPreview = pickOptimalPreviewSize(profile.previewSizes, maxWidth = 1440)
         val safePreview = pickOptimalPreviewSize(profile.previewSizes, maxWidth = 1280)
         val tinyPreview = pickOptimalPreviewSize(profile.previewSizes, maxWidth = 1024)
         val maxJpeg = profile.jpegSizes.firstOrNull() ?: fullPreview
-        val safeJpeg = profile.jpegSizes.firstOrNull { it.width <= 2592 } ?: maxJpeg
+        val matchedJpeg = profile.jpegSizes.firstOrNull { it == fullPreview }
+            ?: profile.jpegSizes.firstOrNull { it.width <= 1440 }
+            ?: maxJpeg
+        val yuvDiagSize = profile.yuvSizes.firstOrNull { it.width == 640 && it.height == 480 }
+            ?: profile.yuvSizes.lastOrNull()
+            ?: Size(640, 480)
 
         data class TierSpec(
             val tier: Int,
             val desc: String,
             val previewSize: Size,
             val jpegSize: Size?,
-            val includeRaw: Boolean
+            val yuvSize: Size?,
+            val includeRaw: Boolean,
+            val useSessionConfig: Boolean,
+            val minimalControls: Boolean
         )
 
         val tiers = if (isAlgoUpNode) {
             listOf(
-                TierSpec(0, "AlgoUp_PreviewOnly", tinyPreview, null, includeRaw = false)
+                TierSpec(0, "AlgoUp_PreviewOnly", tinyPreview, null, null, includeRaw = false, useSessionConfig = false, minimalControls = true)
             )
         } else {
             listOf(
-                TierSpec(0, "Preview+JPEG" + if (wantsRaw) "+RAW" else "", fullPreview, maxJpeg, includeRaw = wantsRaw),
-                TierSpec(1, "Safe4:3_Preview+JPEG", safePreview, safeJpeg, includeRaw = false),
-                TierSpec(2, "PreviewOnly_Diag", tinyPreview, null, includeRaw = false)
+                TierSpec(0, "Preview+JPEG" + if (wantsRaw) "+RAW" else "", fullPreview, maxJpeg, null, includeRaw = wantsRaw, useSessionConfig = true, minimalControls = false),
+                TierSpec(1, "Legacy_MinimalNoOIS_Preview+JPEG", fullPreview, matchedJpeg, null, includeRaw = false, useSessionConfig = false, minimalControls = true),
+                TierSpec(2, "Legacy_MinimalNoOIS_Preview+YUV+JPEG", safePreview, matchedJpeg, yuvDiagSize, includeRaw = false, useSessionConfig = false, minimalControls = true),
+                TierSpec(3, "PureMinimal_PreviewOnly", tinyPreview, null, null, includeRaw = false, useSessionConfig = false, minimalControls = true)
             )
         }
 
@@ -427,12 +452,23 @@ class Camera2Engine(
                 SingleLogFileWriter.logEvent(
                     severity = DiagnosticSeverity.WARN,
                     title = "Réouverture fraîche CameraDevice ID ${profile.id} avant Palier ${spec.tier}",
-                    symptom = "Le CameraDevice précédent a été fermé par le HAL lors du palier antérieur.",
-                    directCause = "Évite d'appeler createCaptureSession sur un descripteur fermé.",
+                    symptom = "Le CameraDevice précédent a été fermé ou réinitialisé.",
+                    directCause = "Évite d'appeler createCaptureSession sur un descripteur fermé/bloqué.",
                     engine = EngineMode.CAMERA2,
                     cameraId = profile.id
                 )
-                withContext(NonCancellable) { closeActiveResourcesLocked() }
+                val closedCleanly = withContext(NonCancellable) { closeActiveResourcesLocked() }
+                if (!closedCleanly) {
+                    SingleLogFileWriter.logEvent(
+                        severity = DiagnosticSeverity.WARN,
+                        title = "Arrêt paliers Camera2 (HAL bloqué sur ID ${profile.id})",
+                        symptom = "La fermeture du descripteur précédent a expiré.",
+                        directCause = "cameraserver retient encore le capteur ID ${profile.id}; inutile de prolonger l'attente.",
+                        engine = EngineMode.CAMERA2,
+                        cameraId = profile.id
+                    )
+                    return false
+                }
                 availabilityTracker.awaitAvailable(profile.id, 1500L)
                 delay(350)
                 val reopened = openSingleAttemptLocked(profile, audit, profile.id, true, handler).first
@@ -460,6 +496,14 @@ class Camera2Engine(
             previewSurface = prevSurf
 
             val surfaces = mutableListOf<Surface>(prevSurf)
+            if (spec.yuvSize != null) {
+                val yr = ImageReader.newInstance(spec.yuvSize.width, spec.yuvSize.height, ImageFormat.YUV_420_888, 2)
+                yr.setOnImageAvailableListener({ reader ->
+                    runCatching { reader.acquireLatestImage()?.close() }
+                }, handler)
+                yuvReader = yr
+                surfaces.add(yr.surface)
+            }
             if (spec.jpegSize != null) {
                 val jr = ImageReader.newInstance(spec.jpegSize.width, spec.jpegSize.height, ImageFormat.JPEG, 2)
                 jpegReader = jr
@@ -478,7 +522,7 @@ class Camera2Engine(
                     if (!sessionDeferred.isCompleted) {
                         sessionDeferred.complete(session)
                     } else {
-                        runCatching { session.close() }
+                        engineScope.launch(Dispatchers.IO) { runCatching { session.close() } }
                     }
                 }
 
@@ -487,12 +531,12 @@ class Camera2Engine(
                         profile = profile,
                         tierIndex = spec.tier,
                         surfaceSummary = spec.desc,
-                        fpsRange = profile.preferredSafeFpsRange?.toString() ?: "default",
+                        fpsRange = if (spec.minimalControls) "default" else (profile.preferredSafeFpsRange?.toString() ?: "default"),
                         zslEnabled = !controls.forceZslOff,
                         rawRequested = spec.includeRaw,
                         audit = audit
                     )
-                    runCatching { session.close() }
+                    engineScope.launch(Dispatchers.IO) { runCatching { session.close() } }
                     if (!sessionDeferred.isCompleted) {
                         sessionDeferred.complete(null)
                     }
@@ -500,7 +544,7 @@ class Camera2Engine(
             }
 
             try {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && spec.useSessionConfig) {
                     val outputConfigs = surfaces.map { OutputConfiguration(it) }
                     val sessionConfig = SessionConfiguration(
                         SessionConfiguration.SESSION_REGULAR,
@@ -508,8 +552,6 @@ class Camera2Engine(
                         Dispatchers.Default.asExecutor(),
                         callback
                     )
-                    // Strictly limit sessionParameters to HAL-declared availableSessionKeys (aeTargetFpsRange only),
-                    // skipping on AlgoUp virtual nodes (12..14) to prevent vendor-tag aborts.
                     if (!isAlgoUpNode && profile.preferredSafeFpsRange != null) {
                         val sessionParamsBuilder = device.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW)
                         runCatching {
@@ -540,14 +582,20 @@ class Camera2Engine(
             val session = withTimeoutOrNull(4000L) { sessionDeferred.await() }
             if (session != null && !deviceDeadFlag.get() && !surfaceDetachedFlag.get() && prevSurf.isValid) {
                 captureSession = session
-                activeFpsRange = profile.preferredSafeFpsRange
+                activeFpsRange = if (spec.minimalControls) null else profile.preferredSafeFpsRange
                 activeFallbackTier = spec.tier
                 activeRawStream = spec.includeRaw
+                activeMinimalControls = spec.minimalControls
+
+                frameCounter.set(0L)
+                val firstFrameSignal = CompletableDeferred<Boolean>()
+                pendingFirstFrameSignal = firstFrameSignal
 
                 val started = runCatching {
-                    startRepeatingPreviewLocked(device, session, profile, chars, prevSurf, controls, handler)
+                    startRepeatingPreviewLocked(device, session, profile, chars, prevSurf, controls, handler, spec.minimalControls)
                     true
                 }.onFailure { err ->
+                    pendingFirstFrameSignal = null
                     SingleLogFileWriter.logEvent(
                         severity = DiagnosticSeverity.WARN,
                         title = "Échec setRepeatingRequest Palier ${spec.tier} (ID ${profile.id})",
@@ -559,8 +607,30 @@ class Camera2Engine(
                 }.getOrDefault(false)
 
                 if (!started) {
-                    runCatching { session.close() }
+                    closeSessionWithTimeoutLocked(session)
                     captureSession = null
+                    continue
+                }
+
+                // Wait for real frame delivery (working lenses deliver frame #1 in ~150-700ms).
+                // Prevents silent black-screen stalls (e.g. ID 5 ov08a10) from being reported as Active!
+                val firstFrameOk = withTimeoutOrNull(2100L) { firstFrameSignal.await() } == true
+                pendingFirstFrameSignal = null
+
+                if (!firstFrameOk || deviceDeadFlag.get() || surfaceDetachedFlag.get()) {
+                    SingleLogFileWriter.logEvent(
+                        severity = DiagnosticSeverity.WARN,
+                        title = "0 trame reçue en 2100ms au Palier ${spec.tier} (ID ${profile.id})",
+                        symptom = "Session [${spec.desc}] configurée mais onCaptureCompleted() n'a livré aucune image.",
+                        directCause = "Pipeline capteur ${profile.sensorName} figé au premier palier (SessionConfig/OIS/FPS) — essai du palier suivant.",
+                        engine = EngineMode.CAMERA2,
+                        cameraId = profile.id
+                    )
+                    captureSession = null
+                    val closedFast = closeSessionWithTimeoutLocked(session)
+                    if (!closedFast) {
+                        deviceDeadFlag.set(true)
+                    }
                     continue
                 }
 
@@ -571,24 +641,24 @@ class Camera2Engine(
                     activeSurfaceDesc = spec.desc,
                     previewSize = spec.previewSize,
                     jpegSize = spec.jpegSize,
-                    activeFpsRange = profile.preferredSafeFpsRange,
+                    activeFpsRange = if (spec.minimalControls) null else profile.preferredSafeFpsRange,
                     rawActive = spec.includeRaw,
-                    oisActive = profile.supportsOis
+                    oisActive = !spec.minimalControls && profile.supportsOis
                 )
                 _sessionState.value = EngineSessionState.Active(info)
-                SingleLogFileWriter.logBreadcrumb("CAM2_STREAMING_TIER_${spec.tier}", "Streaming actif ${spec.desc}", EngineMode.CAMERA2, profile.id)
+                SingleLogFileWriter.logBreadcrumb("CAM2_STREAMING_TIER_${spec.tier}", "Streaming vérifié ${spec.desc}", EngineMode.CAMERA2, profile.id)
                 SingleLogFileWriter.logEvent(
                     severity = if (spec.tier == 0) DiagnosticSeverity.INFO else DiagnosticSeverity.WARN,
                     title = "Session Camera2 active sur ${profile.displayShort} (ID ${profile.id})",
-                    symptom = "Streaming démarré au palier ${spec.tier} [${spec.desc}] Preview=${spec.previewSize.width}x${spec.previewSize.height}",
-                    directCause = if (spec.tier == 0) "Configuration nominale (2 flux type Aperture) acceptée par le HAL." else "Flux récupéré via palier de repli ${spec.tier}.",
-                    nestedCauses = if (spec.tier > 0) listOf("Les paliers précédents ont échoué (voir événements antérieurs).") else emptyList(),
+                    symptom = "Streaming vérifié au palier ${spec.tier} [${spec.desc}] Preview=${spec.previewSize.width}x${spec.previewSize.height}",
+                    directCause = if (spec.tier == 0) "Configuration nominale (2 flux type Aperture) acceptée avec trames confirmées." else "Flux récupéré avec trames confirmées au palier ${spec.tier}.",
+                    nestedCauses = if (spec.tier > 0) listOf("Les paliers précédents ont échoué ou livré 0 trame (voir événements antérieurs).") else emptyList(),
                     engine = EngineMode.CAMERA2,
                     cameraId = profile.id
                 )
                 return true
             } else if (session != null) {
-                runCatching { session.close() }
+                closeSessionWithTimeoutLocked(session)
             }
         }
         return false
@@ -635,12 +705,45 @@ class Camera2Engine(
         profile: CameraLensProfile,
         chars: CameraCharacteristics,
         prevSurf: Surface,
-        controls: ManualControlsState
+        controls: ManualControlsState,
+        minimalControls: Boolean = false
     ): CaptureRequest.Builder {
         val builder = device.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW)
         builder.addTarget(prevSurf)
-        applyCommonControls(builder, profile, chars, controls)
+        if (minimalControls) {
+            applyMinimalControls(builder, profile, controls)
+        } else {
+            applyCommonControls(builder, profile, chars, controls)
+        }
         return builder
+    }
+
+    private fun applyMinimalControls(
+        builder: CaptureRequest.Builder,
+        profile: CameraLensProfile,
+        controls: ManualControlsState
+    ) {
+        if (profile.isFixedFocus) {
+            runCatching { builder.set(CaptureRequest.CONTROL_AF_MODE, CameraMetadata.CONTROL_AF_MODE_OFF) }
+        } else if (controls.isManualFocusEnabled) {
+            runCatching {
+                builder.set(CaptureRequest.CONTROL_AF_MODE, CameraMetadata.CONTROL_AF_MODE_OFF)
+                builder.set(
+                    CaptureRequest.LENS_FOCUS_DISTANCE,
+                    controls.focusDiopters.coerceIn(0f, profile.minFocusDistance)
+                )
+            }
+        }
+        if (controls.isManualExposureEnabled) {
+            runCatching {
+                builder.set(CaptureRequest.CONTROL_AE_MODE, CameraMetadata.CONTROL_AE_MODE_OFF)
+                val clampedIso = profile.sensitivityRange?.let { controls.iso.coerceIn(it.lower, it.upper) } ?: controls.iso
+                val clampedExp = profile.exposureTimeRangeNs?.let { controls.exposureTimeNs.coerceIn(it.lower, it.upper) }
+                    ?: controls.exposureTimeNs
+                builder.set(CaptureRequest.SENSOR_SENSITIVITY, clampedIso)
+                builder.set(CaptureRequest.SENSOR_EXPOSURE_TIME, clampedExp)
+            }
+        }
     }
 
     private fun applyCommonControls(
@@ -738,9 +841,10 @@ class Camera2Engine(
         chars: CameraCharacteristics,
         prevSurf: Surface,
         controls: ManualControlsState,
-        handler: Handler
+        handler: Handler,
+        minimalControls: Boolean = activeMinimalControls
     ) {
-        val builder = buildPreviewRequestBuilder(device, profile, chars, prevSurf, controls)
+        val builder = buildPreviewRequestBuilder(device, profile, chars, prevSurf, controls, minimalControls)
         session.setRepeatingRequest(
             builder.build(),
             object : CameraCaptureSession.CaptureCallback() {
@@ -752,6 +856,7 @@ class Camera2Engine(
                     latestTotalResult = result
                     val count = frameCounter.incrementAndGet()
                     if (count == 1L) {
+                        pendingFirstFrameSignal?.complete(true)
                         SingleLogFileWriter.logBreadcrumb(
                             "CAM2_FIRST_FRAME_OK",
                             "1ère trame reçue sur ${profile.displayShort} (ID=${profile.id})",
@@ -812,7 +917,7 @@ class Camera2Engine(
                 if (!surf.isValid) return@withLock
                 val handler = ensureHandler()
                 runCatching {
-                    startRepeatingPreviewLocked(dev, sess, prof, chars, surf, controls, handler)
+                    startRepeatingPreviewLocked(dev, sess, prof, chars, surf, controls, handler, activeMinimalControls)
                 }
             }
         }
@@ -1193,7 +1298,21 @@ class Camera2Engine(
         }
     }
 
+    private suspend fun closeSessionWithTimeoutLocked(session: CameraCaptureSession): Boolean {
+        val job = engineScope.launch(Dispatchers.IO) {
+            runCatching { session.stopRepeating() }
+            runCatching { session.close() }
+        }
+        return withTimeoutOrNull(1400L) {
+            job.join()
+            true
+        } ?: false
+    }
+
     private suspend fun closeActiveResourcesLocked(): Boolean {
+        pendingFirstFrameSignal?.complete(false)
+        pendingFirstFrameSignal = null
+
         if (_isRecordingVideo.value) {
             runCatching { mediaRecorder?.stop() }
             runCatching { mediaRecorder?.reset() }
@@ -1202,29 +1321,54 @@ class Camera2Engine(
             _isRecordingVideo.value = false
         }
 
-        // Do NOT call captureSession.abortCaptures(): on Tucana ov08a10 (ID 5), ICameraDeviceUser.flush()
-        // blocks cameraserver for >5s and triggers ANR. Closing directly after stopRepeating() matches CameraX.
-        runCatching { captureSession?.stopRepeating() }
-        runCatching { captureSession?.close() }
+        val sess = captureSession
         captureSession = null
-
-        closeReadersOnlyLocked()
-
         val dev = cameraDevice
         cameraDevice = null
         val closedSignal = deviceClosedSignal
         deviceClosedSignal = null
 
+        // Run Binder close calls on a separate IO job with a strict timeout so a wedged
+        // cameraserver (e.g. ID 5 ov08a10 0-frame stall) NEVER deadlocks the entire app.
+        val binderCloseFinished = if (sess != null || dev != null) {
+            val closeJob = engineScope.launch(Dispatchers.IO) {
+                if (sess != null) {
+                    runCatching { sess.stopRepeating() }
+                    runCatching { sess.close() }
+                }
+                if (dev != null) {
+                    runCatching { dev.close() }
+                }
+            }
+            withTimeoutOrNull(1800L) {
+                closeJob.join()
+                true
+            } ?: false
+        } else true
+
+        closeReadersOnlyLocked()
+
+        if (!binderCloseFinished && dev != null) {
+            SingleLogFileWriter.logEvent(
+                severity = DiagnosticSeverity.ERROR,
+                title = "Blocage Binder lors de la fermeture HAL (ID ${dev.id})",
+                symptom = "session.close() / dev.close() n'a pas répondu sous 1800ms",
+                directCause = "cameraserver/CamX est figé sur l'objectif ID ${dev.id}; déverrouillage forcé du mutex applicatif pour éviter le gel de l'interface.",
+                engine = EngineMode.CAMERA2,
+                cameraId = dev.id
+            )
+            return false
+        }
+
         return if (dev != null) {
-            runCatching { dev.close() }
             val closedInTime = if (closedSignal != null) {
-                withTimeoutOrNull(2500L) { closedSignal.await() } != null
+                withTimeoutOrNull(1600L) { closedSignal.await() } != null
             } else true
             if (!closedInTime) {
                 SingleLogFileWriter.logEvent(
                     severity = DiagnosticSeverity.WARN,
                     title = "Fermeture lente CameraDevice (${dev.id})",
-                    symptom = "Timeout 2500ms en attendant StateCallback.onClosed()",
+                    symptom = "Timeout 1600ms en attendant StateCallback.onClosed()",
                     directCause = "Le HAL CamX libère encore les buffers ou le capteur physique (coût 98).",
                     nestedCauses = listOf("Un échec ERROR_MAX_CAMERAS_IN_USE sur l'objectif suivant peut découler de ce retard."),
                     engine = EngineMode.CAMERA2,
@@ -1238,6 +1382,8 @@ class Camera2Engine(
     private fun closeReadersOnlyLocked() {
         runCatching { jpegReader?.close() }
         jpegReader = null
+        runCatching { yuvReader?.close() }
+        yuvReader = null
         runCatching { rawReader?.close() }
         rawReader = null
         // Never release previewSurface — it belongs to SurfaceView's SurfaceHolder!

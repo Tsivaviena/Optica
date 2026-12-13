@@ -95,170 +95,247 @@ class CameraXEngine(
         lifecycleOwner: LifecycleOwner,
         controls: ManualControlsState,
         previouslyActiveId: String? = null
-    ): Boolean = switchMutex.withLock {
-        val prevId = currentProfile?.id ?: previouslyActiveId
-        SingleLogFileWriter.lastActiveEngine = EngineMode.CAMERAX
-        SingleLogFileWriter.lastActiveCameraId = profile.id
-        SingleLogFileWriter.lastSessionPhase = "CAMX_BIND_START"
-        _sessionState.value = EngineSessionState.Switching(profile.id, EngineMode.CAMERAX)
+    ): Boolean = withContext(Dispatchers.IO) {
+            switchMutex.withLock {
+                val prevId = currentProfile?.id ?: previouslyActiveId
+                SingleLogFileWriter.lastActiveEngine = EngineMode.CAMERAX
+                SingleLogFileWriter.lastActiveCameraId = profile.id
+                SingleLogFileWriter.logBreadcrumb("CAMX_BIND_START", "Ouverture CameraX ${profile.displayShort} (ID=${profile.id})", EngineMode.CAMERAX, profile.id)
+                _sessionState.value = EngineSessionState.Switching(profile.id, EngineMode.CAMERAX)
 
-        val provider = runCatching { getProvider() }.onFailure { err ->
-            val event = CausalFailureAnalyzer.analyzeCameraXFailure(err, null, profile, -1)
-            _sessionState.value = EngineSessionState.Failed(profile.id, EngineMode.CAMERAX, event)
-        }.getOrNull() ?: return@withLock false
+                val provider = runCatching { getProvider() }.onFailure { err ->
+                    val event = CausalFailureAnalyzer.analyzeCameraXFailure(err, null, profile, -1)
+                    _sessionState.value = EngineSessionState.Failed(profile.id, EngineMode.CAMERAX, event)
+                }.getOrNull() ?: return@withLock false
 
-        withContext(Dispatchers.Main + NonCancellable) {
-            detachObserverLocked()
-            runCatching { provider.unbindAll() }
-            activeCamera = null
-            activeImageCapture = null
-        }
-
-        if (prevId != null && profile.resourceCost >= 98) {
-            availabilityTracker.awaitAvailable(prevId, 1800L)
-            delay(200)
-        }
-        if (!availabilityTracker.isAvailable(profile.id)) {
-            availabilityTracker.awaitAvailable(profile.id, 1500L)
-        }
-
-        val exposedIds = withContext(Dispatchers.Main) {
-            provider.availableCameraInfos.mapNotNull { info ->
-                runCatching { Camera2CameraInfo.from(info).cameraId }.getOrNull()
-            }
-        }
-        if (profile.id !in exposedIds) {
-            val event = SingleLogFileWriter.logEvent(
-                severity = DiagnosticSeverity.WARN,
-                title = "Capteur ID ${profile.id} masqué pour CameraX",
-                symptom = "ProcessCameraProvider.availableCameraInfos ne contient que $exposedIds",
-                directCause = "Sur Tucana, le HAL n'expose pas certains capteurs auxiliaires/logiques (dont ID 5 ov08a10) dans CameraManager.cameraIdList standard de CameraX.",
-                nestedCauses = listOf("Sans cette vérification, CameraSelector.select() lève IllegalArgumentException: No available camera can be found."),
-                remediation = "Bascule automatique vers Camera2 Direct qui ouvre l'ID ${profile.id} directement.",
-                engine = EngineMode.CAMERAX,
-                cameraId = profile.id
-            )
-            _sessionState.value = EngineSessionState.Failed(profile.id, EngineMode.CAMERAX, event)
-            return@withLock false
-        }
-
-        val selector = CameraSelector.Builder()
-            .addCameraFilter(
-                CameraFilter { cameraInfos ->
-                    cameraInfos.filter { info ->
-                        runCatching { Camera2CameraInfo.from(info).cameraId == profile.id }.getOrDefault(false)
-                    }
-                }
-            )
-            .build()
-
-        val safeResSelector = ResolutionSelector.Builder()
-            .setResolutionStrategy(
-                ResolutionStrategy(Size(1920, 1440), ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER)
-            )
-            .build()
-
-        for (tier in 0..2) {
-            SingleLogFileWriter.lastSessionPhase = "CAMX_BIND_TIER_$tier"
-            val previewBuilder = Preview.Builder()
-                .setResolutionSelector(safeResSelector)
-            applyCamera2Interop(previewBuilder, profile, controls)
-            val preview = previewBuilder.build().apply {
-                surfaceProvider = previewView.surfaceProvider
-            }
-
-            val imageCapture = if (tier <= 1) {
-                val capBuilder = ImageCapture.Builder()
-                    .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
-                applyCamera2Interop(capBuilder, profile, controls)
-                capBuilder.build()
-            } else null
-
-            val imageAnalysis = if (tier == 0) {
-                ImageAnalysis.Builder()
-                    .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
-                    .build()
-                    .apply {
-                        setAnalyzer(analysisExecutor) { proxy -> proxy.close() }
-                    }
-            } else null
-
-            val useCases = listOfNotNull(preview, imageCapture, imageAnalysis).toTypedArray()
-
-            val bindResult = withContext(Dispatchers.Main) {
-                runCatching {
+                withContext(Dispatchers.Main + NonCancellable) {
                     detachObserverLocked()
-                    provider.unbindAll()
-                    provider.bindToLifecycle(lifecycleOwner, selector, *useCases)
+                    runCatching { provider.unbindAll() }
+                    activeCamera = null
+                    activeImageCapture = null
                 }
-            }
 
-            val boundCamera = bindResult.getOrNull()
-            if (boundCamera != null) {
-                currentProfile = profile
-                activeCamera = boundCamera
-                activeImageCapture = imageCapture
+                if (prevId != null && profile.resourceCost >= 98) {
+                    availabilityTracker.awaitAvailable(prevId, 1800L)
+                    delay(200)
+                }
+                if (!availabilityTracker.isAvailable(profile.id)) {
+                    availabilityTracker.awaitAvailable(profile.id, 1500L)
+                }
 
-                withContext(Dispatchers.Main) {
-                    val liveData = boundCamera.cameraInfo.cameraState
-                    val observer = Observer<CameraState> { state ->
-                        if (activeCamera !== boundCamera) return@Observer
-                        state.error?.let { err ->
-                            val event = CausalFailureAnalyzer.analyzeCameraXFailure(null, err.code, profile, tier)
+                val (exposedIds, mainSurfaceProvider) = withContext(Dispatchers.Main) {
+                    val ids = provider.availableCameraInfos.mapNotNull { info ->
+                        runCatching { Camera2CameraInfo.from(info).cameraId }.getOrNull()
+                    }
+                    ids to previewView.surfaceProvider
+                }
+                if (profile.id !in exposedIds) {
+                    val event = SingleLogFileWriter.logEvent(
+                        severity = DiagnosticSeverity.WARN,
+                        title = "Capteur ID ${profile.id} masqué pour CameraX",
+                        symptom = "ProcessCameraProvider.availableCameraInfos ne contient que $exposedIds",
+                        directCause = "Sur Tucana, le HAL n'expose pas certains capteurs auxiliaires/logiques dans CameraManager.cameraIdList standard de CameraX.",
+                        nestedCauses = listOf("Sans cette vérification, CameraSelector.select() lève IllegalArgumentException: No available camera can be found."),
+                        remediation = "Bascule automatique vers Camera2 Direct qui ouvre l'ID ${profile.id} directement.",
+                        engine = EngineMode.CAMERAX,
+                        cameraId = profile.id
+                    )
+                    _sessionState.value = EngineSessionState.Failed(profile.id, EngineMode.CAMERAX, event)
+                    return@withLock false
+                }
+
+                val selector = CameraSelector.Builder()
+                    .addCameraFilter(
+                        CameraFilter { cameraInfos ->
+                            cameraInfos.filter { info ->
+                                runCatching { Camera2CameraInfo.from(info).cameraId == profile.id }.getOrDefault(false)
+                            }
+                        }
+                    )
+                    .build()
+
+                val safeResSelector = ResolutionSelector.Builder()
+                    .setResolutionStrategy(
+                        ResolutionStrategy(Size(1920, 1440), ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER)
+                    )
+                    .build()
+
+                for (tier in 0..2) {
+                    SingleLogFileWriter.logBreadcrumb("CAMX_BIND_TIER_$tier", "Liaison CameraX palier $tier (ID=${profile.id})", EngineMode.CAMERAX, profile.id)
+                    val useInterop = (tier == 0)
+                    val previewBuilder = Preview.Builder()
+                        .setResolutionSelector(safeResSelector)
+                    if (useInterop) {
+                        applyCamera2Interop(previewBuilder, profile, controls)
+                    }
+                    val preview = previewBuilder.build()
+
+                    val imageCapture = if (tier <= 1) {
+                        val capBuilder = ImageCapture.Builder()
+                            .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
+                        if (useInterop) {
+                            applyCamera2Interop(capBuilder, profile, controls)
+                        }
+                        capBuilder.build()
+                    } else null
+
+                    val imageAnalysis = if (tier == 0) {
+                        ImageAnalysis.Builder()
+                            .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                            .build()
+                            .apply {
+                                setAnalyzer(analysisExecutor) { proxy -> proxy.close() }
+                            }
+                    } else null
+
+                    val useCases = listOfNotNull(preview, imageCapture, imageAnalysis).toTypedArray()
+
+                    val streamReadyDeferred = CompletableDeferred<Boolean>()
+                    var streamObserver: Observer<PreviewView.StreamState>? = null
+
+                    val bindResult = withContext(Dispatchers.Main) {
+                        runCatching {
+                            preview.surfaceProvider = mainSurfaceProvider
+                            detachObserverLocked()
+                            provider.unbindAll()
+
+                            val obs = Observer<PreviewView.StreamState> { state ->
+                                if (state == PreviewView.StreamState.STREAMING && !streamReadyDeferred.isCompleted) {
+                                    streamReadyDeferred.complete(true)
+                                }
+                            }
+                            streamObserver = obs
+                            previewView.previewStreamState.observe(lifecycleOwner, obs)
+
+                            provider.bindToLifecycle(lifecycleOwner, selector, *useCases)
+                        }
+                    }
+
+                    val boundCamera = bindResult.getOrNull()
+                    if (boundCamera != null) {
+                        val cameraErrorDeferred = CompletableDeferred<Int>()
+                        withContext(Dispatchers.Main) {
+                            val liveData = boundCamera.cameraInfo.cameraState
+                            val observer = Observer<CameraState> { state ->
+                                state.error?.let { err ->
+                                    if (!cameraErrorDeferred.isCompleted) {
+                                        cameraErrorDeferred.complete(err.code)
+                                    }
+                                    if (activeCamera === boundCamera) {
+                                        val event = CausalFailureAnalyzer.analyzeCameraXFailure(null, err.code, profile, tier)
+                                        _sessionState.value = EngineSessionState.Failed(profile.id, EngineMode.CAMERAX, event)
+                                    }
+                                }
+                            }
+                            observedStateLiveData = liveData
+                            observedStateObserver = observer
+                            liveData.observe(lifecycleOwner, observer)
+                        }
+
+                        // Wait for PreviewView to actually start streaming frames (up to 2800ms)
+                        val streamingConfirmed = withTimeoutOrNull(2800L) {
+                            streamReadyDeferred.await()
+                        } == true
+
+                        withContext(Dispatchers.Main + NonCancellable) {
+                            streamObserver?.let { obs ->
+                                runCatching { previewView.previewStreamState.removeObserver(obs) }
+                            }
+                        }
+
+                        if (!streamingConfirmed || cameraErrorDeferred.isCompleted) {
+                            val errCode = if (cameraErrorDeferred.isCompleted) cameraErrorDeferred.await() else null
+                            SingleLogFileWriter.logEvent(
+                                severity = DiagnosticSeverity.WARN,
+                                title = "CameraX sans trame au Palier $tier (ID ${profile.id})",
+                                symptom = if (errCode != null) {
+                                    "CameraState.error=$errCode avant la 1ère trame"
+                                } else {
+                                    "PreviewView.previewStreamState est resté IDLE >2800ms (0 trame rendue)"
+                                },
+                                directCause = "Le HAL CamX n'a pas démarré le flux sur ce palier CameraX.",
+                                engine = EngineMode.CAMERAX,
+                                cameraId = profile.id
+                            )
+                            withContext(Dispatchers.Main + NonCancellable) {
+                                detachObserverLocked()
+                                runCatching { provider.unbindAll() }
+                            }
+                            if (tier == 2) {
+                                val failEvent = SingleLogFileWriter.logEvent(
+                                    severity = DiagnosticSeverity.ERROR,
+                                    title = "Échec CameraX 0 trame sur ID ${profile.id}",
+                                    symptom = "Tous les paliers CameraX (0..2) sont restés sans trame vidéo.",
+                                    directCause = "Le capteur ${profile.sensorName} (ID ${profile.id}) bloque la sortie vidéo sous CameraX.",
+                                    engine = EngineMode.CAMERAX,
+                                    cameraId = profile.id
+                                )
+                                _sessionState.value = EngineSessionState.Failed(profile.id, EngineMode.CAMERAX, failEvent)
+                                return@withLock false
+                            }
+                            continue
+                        }
+
+                        currentProfile = profile
+                        activeCamera = boundCamera
+                        activeImageCapture = imageCapture
+
+                        withContext(Dispatchers.Main) {
+                            if (profile.supportsFlash) {
+                                runCatching { boundCamera.cameraControl.enableTorch(controls.torchEnabled) }
+                            }
+                            if (controls.zoomRatio > 1.01f) {
+                                runCatching {
+                                    boundCamera.cameraControl.setZoomRatio(
+                                        controls.zoomRatio.coerceIn(1f, profile.maxDigitalZoom.coerceAtLeast(1f))
+                                    )
+                                }
+                            }
+                        }
+
+                        val desc = when (tier) {
+                            0 -> "CamX(Preview+Capture+Analysis)"
+                            1 -> "CamX(Minimal_Preview+Capture)"
+                            else -> "CamX(PurePreviewOnly)"
+                        }
+                        val info = SessionActiveInfo(
+                            lensId = profile.id,
+                            engine = EngineMode.CAMERAX,
+                            fallbackTier = tier,
+                            activeSurfaceDesc = desc,
+                            previewSize = profile.previewSizes.firstOrNull { it.width <= 1920 },
+                            jpegSize = profile.jpegSizes.firstOrNull(),
+                            activeFpsRange = if (useInterop) profile.preferredSafeFpsRange else null,
+                            rawActive = false,
+                            oisActive = useInterop && profile.supportsOis
+                        )
+                        _sessionState.value = EngineSessionState.Active(info)
+                        SingleLogFileWriter.logBreadcrumb("CAMX_FIRST_FRAME_OK", "Streaming vérifié $desc (ID=${profile.id})", EngineMode.CAMERAX, profile.id)
+                        SingleLogFileWriter.logEvent(
+                            severity = if (tier == 0) DiagnosticSeverity.INFO else DiagnosticSeverity.WARN,
+                            title = "Session CameraX active sur ${profile.displayShort} (ID ${profile.id})",
+                            symptom = "$desc lié avec trames confirmées via Camera2CameraFilter",
+                            directCause = if (tier == 0) "UseCases nominaux acceptés et flux vidéo confirmé." else "Flux vidéo récupéré au palier CameraX $tier (sans interop agressif).",
+                            engine = EngineMode.CAMERAX,
+                            cameraId = profile.id
+                        )
+                        return@withLock true
+                    } else {
+                        withContext(Dispatchers.Main + NonCancellable) {
+                            streamObserver?.let { obs ->
+                                runCatching { previewView.previewStreamState.removeObserver(obs) }
+                            }
+                        }
+                        val err = bindResult.exceptionOrNull()
+                        val event = CausalFailureAnalyzer.analyzeCameraXFailure(err, null, profile, tier)
+                        if (tier == 2) {
                             _sessionState.value = EngineSessionState.Failed(profile.id, EngineMode.CAMERAX, event)
                         }
                     }
-                    observedStateLiveData = liveData
-                    observedStateObserver = observer
-                    liveData.observe(lifecycleOwner, observer)
-
-                    if (profile.supportsFlash) {
-                        boundCamera.cameraControl.enableTorch(controls.torchEnabled)
-                    }
-                    if (controls.zoomRatio > 1.01f) {
-                        boundCamera.cameraControl.setZoomRatio(
-                            controls.zoomRatio.coerceIn(1f, profile.maxDigitalZoom.coerceAtLeast(1f))
-                        )
-                    }
                 }
-
-                val desc = when (tier) {
-                    0 -> "CamX(Preview+Capture+Analysis)"
-                    1 -> "CamX(Preview+Capture)"
-                    else -> "CamX(PreviewOnly)"
-                }
-                val info = SessionActiveInfo(
-                    lensId = profile.id,
-                    engine = EngineMode.CAMERAX,
-                    fallbackTier = tier,
-                    activeSurfaceDesc = desc,
-                    previewSize = profile.previewSizes.firstOrNull { it.width <= 1920 },
-                    jpegSize = profile.jpegSizes.firstOrNull(),
-                    activeFpsRange = profile.preferredSafeFpsRange,
-                    rawActive = false,
-                    oisActive = profile.supportsOis
-                )
-                _sessionState.value = EngineSessionState.Active(info)
-                SingleLogFileWriter.lastSessionPhase = "CAMX_STREAMING_TIER_$tier"
-                SingleLogFileWriter.logEvent(
-                    severity = if (tier == 0) DiagnosticSeverity.INFO else DiagnosticSeverity.WARN,
-                    title = "Session CameraX active sur ${profile.displayShort} (ID ${profile.id})",
-                    symptom = "$desc lié avec succès via Camera2CameraFilter",
-                    directCause = if (tier == 0) "UseCases nominaux acceptés." else "Récupéré au palier CameraX $tier.",
-                    engine = EngineMode.CAMERAX,
-                    cameraId = profile.id
-                )
-                return@withLock true
-            } else {
-                val err = bindResult.exceptionOrNull()
-                val event = CausalFailureAnalyzer.analyzeCameraXFailure(err, null, profile, tier)
-                if (tier == 2) {
-                    _sessionState.value = EngineSessionState.Failed(profile.id, EngineMode.CAMERAX, event)
-                }
+                false
             }
         }
-        false
-    }
 
     private fun <T> applyCamera2Interop(
         extendable: androidx.camera.core.ExtendableBuilder<T>,
@@ -348,18 +425,20 @@ class CameraXEngine(
         withTimeoutOrNull(6000L) { deferred.await() }
     }
 
-    suspend fun release() = switchMutex.withLock {
-        val prevId = currentProfile?.id
-        withContext(Dispatchers.Main + NonCancellable) {
-            detachObserverLocked()
-            runCatching { cameraProvider?.unbindAll() }
-            activeCamera = null
-            activeImageCapture = null
-        }
-        currentProfile = null
-        _sessionState.value = EngineSessionState.Idle
-        if (prevId != null) {
-            availabilityTracker.awaitAvailable(prevId, 1600L)
+    suspend fun release() = withContext(Dispatchers.IO) {
+        switchMutex.withLock {
+            val prevId = currentProfile?.id
+            withContext(Dispatchers.Main + NonCancellable) {
+                detachObserverLocked()
+                runCatching { cameraProvider?.unbindAll() }
+                activeCamera = null
+                activeImageCapture = null
+            }
+            currentProfile = null
+            _sessionState.value = EngineSessionState.Idle
+            if (prevId != null) {
+                availabilityTracker.awaitAvailable(prevId, 1600L)
+            }
         }
     }
 
