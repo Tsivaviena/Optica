@@ -223,7 +223,7 @@ object TucanaLensProfiler {
             id == "2" || roleId == 20 -> Triple("2x", "Téléobjectif Portrait 2x", "s5k2l7")
             id == "3" || roleId == 21 -> Triple("0.6x", "Ultra Grand-Angle 20MP", "imx350")
             id == "4" || roleId == 22 -> Triple("Macro", "Macro 2MP", "ov02a10")
-            id == "5" || roleId == 23 -> Triple("5x", "Téléobjectif Périscope/OIS 5x", "ov08a10")
+            id == "5" || roleId == 23 -> Triple("3.7x", "Téléobjectif 3.7x (5x)", "ov08a10")
             id == "6" || roleId == 60 -> Triple("SAT-0", "Logique SAT Principal", "xiaomi_sat")
             id == "7" || roleId == 61 -> Triple("Dual-2x", "Logique Dual Tele 2x", "dual_s5k2l7")
             id == "8" || roleId == 62 -> Triple("SAT-2", "Logique SAT Secondaire", "xiaomi_sat")

@@ -1,0 +1,640 @@
+
+--- MIGRATION DEPUIS STOCKAGE DE REPLI (/storage/emulated/0/Android/data/org.codeaurora.snapcam/files/OPTICA/log/optica_diagnostic.txt) ---
+
+================================================================================
+OPTICA DIAGNOSTIC SESSION STARTED @ 2026-12-13 11:50:16.413
+PID=32229 | PKG=org.codeaurora.snapcam | SDK=37 (Mi Note 10/tucana)
+LOG_DESTINATION=/storage/emulated/0/Android/data/org.codeaurora.snapcam/files/OPTICA/log/optica_diagnostic.txt (SdCardTarget=false)
+================================================================================
+
+--------------------------------------------------------------------------------
+[#1][2026-12-13 11:50:19.789][INFO][Engine=SYS][CamID=-][Phase=APP_STARTUP]
+TITRE         : Audit Whitelist Aux & Props Tucana
+SYMPTOME      : Package=org.codeaurora.snapcam | Whitelist=true | Root=false
+CAUSE DIRECTE : Package autorisé dans vendor.camera.aux.packagelist (org.codeaurora.snapcam,com.android.camera,org.lineageos.aperture,org.lineageos.aperture.dev).
+SOUS-CAUSES (PROBLEME DANS LE PROBLEME) :
+  1. camera.disable_zsl_mode=1
+  2. ro.mist.camera=108MP + 20MP + 12MP + 5MP + 2MP
+  3. ro.product.device=tucana
+--------------------------------------------------------------------------------
+
+==================== TUCANA_LENS_PROFILE_MATRIX @ 2026-12-13 11:50:19.885 ====================
+Total capteurs découverts: 15
+ID=0 (1x / s5khmx) | Facing=BACK | Role=0 | LogType=0 | Cost=98 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+ID=1 (Front / s5kgd1) | Facing=FRONT | Role=1 | LogType=0 | Cost=98 | Focal=3.85mm f/2.0 | MaxJPEG=3280x2464 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=false(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: FOCUS_FIXE: AF matériel absent, éviter le trigger AF bloquant.
+ID=2 (2x / s5k2l7) | Facing=BACK | Role=20 | LogType=0 | Cost=98 | Focal=8.16mm f/2.0 | MaxJPEG=4032x3024 | RAW_CAP=false | RAW_STRM=true (GhostTrap=true) | OIS=false(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: PIEGE_RAW_FANTOME: StreamMap liste des formats RAW mais CAPABILITIES_RAW est ABSENT (provoque onConfigureFailed si surface RAW ajoutée).
+    -> QUIRK: FPS_TELEOBJECTIF: Plages limitées ([15,15], [30,30], [8,30]); [10,10] absent.
+    -> QUIRK: ZSL_DESACTIVE: Recommandé de forcer CONTROL_ENABLE_ZSL=false pour éviter blocage CamX.
+ID=3 (0.6x / imx350) | Facing=BACK | Role=21 | LogType=0 | Cost=98 | Focal=2.35mm f/2.2 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=false(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+ID=4 (Macro / ov02a10) | Facing=BACK | Role=22 | LogType=0 | Cost=98 | Focal=1.94mm f/2.4 | MaxJPEG=1600x1200 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=false(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+ID=5 (5x / ov08a10) | Facing=BACK | Role=23 | LogType=0 | Cost=98 | Focal=8.74mm f/2.0 | MaxJPEG=3264x2448 | RAW_CAP=false | RAW_STRM=true (GhostTrap=true) | OIS=true(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: PIEGE_RAW_FANTOME: StreamMap liste des formats RAW mais CAPABILITIES_RAW est ABSENT (provoque onConfigureFailed si surface RAW ajoutée).
+    -> QUIRK: FPS_TELEOBJECTIF: Plages limitées ([15,15], [30,30], [8,30]); [10,10] absent.
+    -> QUIRK: ZSL_DESACTIVE: Recommandé de forcer CONTROL_ENABLE_ZSL=false pour éviter blocage CamX.
+ID=6 (SAT-0 / xiaomi_sat) | Facing=BACK | Role=60 | LogType=2 | Cost=98 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: CAPTEUR_LOGIQUE(type=2): Wrapper SAT/Bokeh/AlgoUp.
+ID=7 (Dual-2x / dual_s5k2l7) | Facing=BACK | Role=61 | LogType=1 | Cost=98 | Focal=8.16mm f/2.0 | MaxJPEG=4032x3024 | RAW_CAP=false | RAW_STRM=true (GhostTrap=true) | OIS=false(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: PIEGE_RAW_FANTOME: StreamMap liste des formats RAW mais CAPABILITIES_RAW est ABSENT (provoque onConfigureFailed si surface RAW ajoutée).
+    -> QUIRK: CAPTEUR_LOGIQUE(type=1): Wrapper SAT/Bokeh/AlgoUp.
+ID=8 (SAT-2 / xiaomi_sat) | Facing=BACK | Role=62 | LogType=2 | Cost=98 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: CAPTEUR_LOGIQUE(type=2): Wrapper SAT/Bokeh/AlgoUp.
+ID=9 (Dual-2xB / dual_s5k2l7) | Facing=BACK | Role=63 | LogType=1 | Cost=98 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: CAPTEUR_LOGIQUE(type=1): Wrapper SAT/Bokeh/AlgoUp.
+ID=10 (SAT-120 / xiaomi_sat) | Facing=BACK | Role=120 | LogType=2 | Cost=98 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: CAPTEUR_LOGIQUE(type=2): Wrapper SAT/Bokeh/AlgoUp.
+ID=11 (SAT-180 / xiaomi_sat) | Facing=BACK | Role=180 | LogType=2 | Cost=98 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: COUT_RESSOURCE_98: Impossible d'ouvrir simultanément avec un autre capteur physique.
+    -> QUIRK: CAPTEUR_LOGIQUE(type=2): Wrapper SAT/Bokeh/AlgoUp.
+ID=12 (Algo-0 / algoup) | Facing=BACK | Role=100 | LogType=6 | Cost=1 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: CAPTEUR_LOGIQUE(type=6): Wrapper SAT/Bokeh/AlgoUp.
+ID=13 (Algo-F / algoup) | Facing=FRONT | Role=101 | LogType=6 | Cost=1 | Focal=3.85mm f/2.0 | MaxJPEG=3280x2464 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=false(TeleOIS=true) | FPS=[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: FOCUS_FIXE: AF matériel absent, éviter le trigger AF bloquant.
+    -> QUIRK: CAPTEUR_LOGIQUE(type=6): Wrapper SAT/Bokeh/AlgoUp.
+ID=14 (Algo-2 / algoup) | Facing=BACK | Role=102 | LogType=6 | Cost=1 | Focal=6.74mm f/1.69 | MaxJPEG=4032x3024 | RAW_CAP=true | RAW_STRM=true (GhostTrap=false) | OIS=true(TeleOIS=true) | FPS=[3..10],[10..10],[15..15],[30..30],[8..30] | SafeFPS=[8, 30]
+    -> QUIRK: CAPTEUR_LOGIQUE(type=6): Wrapper SAT/Bokeh/AlgoUp.
+==================== END TUCANA_LENS_PROFILE_MATRIX ====================
+[2026-12-13 11:50:19.892][BREADCRUMB][Engine=CAM2][CamID=0][Phase=CAM2_SWITCH_START] Ouverture objectif 1x (ID=0)
+[2026-12-13 11:50:19.930][BREADCRUMB][Engine=CAM2][CamID=0][Phase=CAM2_SESSION_TIER_0] Config Preview+JPEG (1440x1080)
+[2026-12-13 11:50:20.374][BREADCRUMB][Engine=CAM2][CamID=0][Phase=CAM2_FIRST_FRAME_OK] 1ère trame reçue sur 1x (ID=0)
+[2026-12-13 11:50:20.375][BREADCRUMB][Engine=CAM2][CamID=0][Phase=CAM2_STREAMING_TIER_0] Streaming vérifié Preview+JPEG
+
+--------------------------------------------------------------------------------
+[#2][2026-12-13 11:50:20.376][INFO][Engine=CAM2][CamID=0][Phase=CAM2_STREAMING_TIER_0]
+TITRE         : Session Camera2 active sur 1x (ID 0)
+SYMPTOME      : Streaming vérifié au palier 0 [Preview+JPEG] Preview=1440x1080
+CAUSE DIRECTE : Configuration nominale (2 flux type Aperture) acceptée avec trames confirmées.
+--------------------------------------------------------------------------------
+[2026-12-13 11:50:23.037][BREADCRUMB][Engine=CAM2][CamID=0][Phase=CAM2_SWITCH_START] Ouverture objectif 1x (ID=0)
+[2026-12-13 11:50:23.064][BREADCRUMB][Engine=CAM2][CamID=0][Phase=CAM2_SESSION_TIER_0] Config Preview+JPEG (1440x1080)
+[2026-12-13 11:50:23.467][BREADCRUMB][Engine=CAM2][CamID=0][Phase=CAM2_FIRST_FRAME_OK] 1ère trame reçue sur 1x (ID=0)
+[2026-12-13 11:50:23.467][BREADCRUMB][Engine=CAM2][CamID=0][Phase=CAM2_STREAMING_TIER_0] Streaming vérifié Preview+JPEG
+
+--------------------------------------------------------------------------------
+[#3][2026-12-13 11:50:23.473][INFO][Engine=CAM2][CamID=0][Phase=CAM2_STREAMING_TIER_0]
+TITRE         : Session Camera2 active sur 1x (ID 0)
+SYMPTOME      : Streaming vérifié au palier 0 [Preview+JPEG] Preview=1440x1080
+CAUSE DIRECTE : Configuration nominale (2 flux type Aperture) acceptée avec trames confirmées.
+--------------------------------------------------------------------------------
+[2026-12-13 11:50:28.311][BREADCRUMB][Engine=CAM2][CamID=2][Phase=UI_SELECT_LENS] Sélection objectif ID=2
+[2026-12-13 11:50:28.315][BREADCRUMB][Engine=CAM2][CamID=2][Phase=CAM2_SWITCH_START] Ouverture objectif 2x (ID=2)
+[2026-12-13 11:50:28.682][BREADCRUMB][Engine=CAM2][CamID=2][Phase=CAM2_SESSION_TIER_0] Config Preview+JPEG (1440x1080)
+[2026-12-13 11:50:29.012][BREADCRUMB][Engine=CAM2][CamID=2][Phase=CAM2_FIRST_FRAME_OK] 1ère trame reçue sur 2x (ID=2)
+[2026-12-13 11:50:29.015][BREADCRUMB][Engine=CAM2][CamID=2][Phase=CAM2_STREAMING_TIER_0] Streaming vérifié Preview+JPEG
+
+--------------------------------------------------------------------------------
+[#4][2026-12-13 11:50:29.022][INFO][Engine=CAM2][CamID=2][Phase=CAM2_STREAMING_TIER_0]
+TITRE         : Session Camera2 active sur 2x (ID 2)
+SYMPTOME      : Streaming vérifié au palier 0 [Preview+JPEG] Preview=1440x1080
+CAUSE DIRECTE : Configuration nominale (2 flux type Aperture) acceptée avec trames confirmées.
+--------------------------------------------------------------------------------
+[2026-12-13 11:50:33.878][BREADCRUMB][Engine=CAM2][CamID=2][Phase=UI_NAVIGATE] Navigation vers DIAGNOSTICS
+
+==================== HAL_PROPS_LOGCAT_DUMPSYS @ 2026-12-13 11:50:38.462 ====================
+=== SYSTEM & CAMERA PROPS ===
+ro.product.device = tucana
+ro.product.model = Mi Note 10
+ro.mist.camera = 108MP + 20MP + 12MP + 5MP + 2MP
+vendor.camera.aux.packagelist = org.codeaurora.snapcam,com.android.camera,org.lineageos.aperture,org.lineageos.aperture.dev
+persist.vendor.camera.privapp.list = com.android.camera
+camera.disable_zsl_mode = 1
+
+=== APP LOGCAT CAMERA FILTERED (NON-ROOT) ===
+--------- beginning of main
+12-13 11:50:16.782 I/CameraManagerGlobal(32229): Connecting to camera service
+12-13 11:50:19.792 I/OpticaLogger(32229): [null] Audit Whitelist Aux & Props Tucana: Package=org.codeaurora.snapcam | Whitelist=true | Root=false
+12-13 11:50:19.894 D/OpticaLogger(32229): [0][CAM2_SWITCH_START] Ouverture objectif 1x (ID=0)
+12-13 11:50:19.932 D/OpticaLogger(32229): [0][CAM2_SESSION_TIER_0] Config Preview+JPEG (1440x1080)
+12-13 11:50:20.374 D/OpticaLogger(32229): [0][CAM2_FIRST_FRAME_OK] 1ère trame reçue sur 1x (ID=0)
+12-13 11:50:20.376 D/OpticaLogger(32229): [0][CAM2_STREAMING_TIER_0] Streaming vérifié Preview+JPEG
+12-13 11:50:20.377 I/OpticaLogger(32229): [0] Session Camera2 active sur 1x (ID 0): Streaming vérifié au palier 0 [Preview+JPEG] Preview=1440x1080
+12-13 11:50:23.039 D/OpticaLogger(32229): [0][CAM2_SWITCH_START] Ouverture objectif 1x (ID=0)
+12-13 11:50:23.067 D/OpticaLogger(32229): [0][CAM2_SESSION_TIER_0] Config Preview+JPEG (1440x1080)
+12-13 11:50:23.471 D/OpticaLogger(32229): [0][CAM2_FIRST_FRAME_OK] 1ère trame reçue sur 1x (ID=0)
+12-13 11:50:23.473 D/OpticaLogger(32229): [0][CAM2_STREAMING_TIER_0] Streaming vérifié Preview+JPEG
+12-13 11:50:23.476 I/OpticaLogger(32229): [0] Session Camera2 active sur 1x (ID 0): Streaming vérifié au palier 0 [Preview+JPEG] Preview=1440x1080
+12-13 11:50:28.314 D/OpticaLogger(32229): [2][UI_SELECT_LENS] Sélection objectif ID=2
+12-13 11:50:28.320 D/OpticaLogger(32229): [2][CAM2_SWITCH_START] Ouverture objectif 2x (ID=2)
+12-13 11:50:28.686 D/OpticaLogger(32229): [2][CAM2_SESSION_TIER_0] Config Preview+JPEG (1440x1080)
+12-13 11:50:29.019 D/OpticaLogger(32229): [2][CAM2_FIRST_FRAME_OK] 1ère trame reçue sur 2x (ID=2)
+12-13 11:50:29.022 D/OpticaLogger(32229): [2][CAM2_STREAMING_TIER_0] Streaming vérifié Preview+JPEG
+12-13 11:50:29.027 I/OpticaLogger(32229): [2] Session Camera2 active sur 2x (ID 2): Streaming vérifié au palier 0 [Preview+JPEG] Preview=1440x1080
+12-13 11:50:33.882 D/OpticaLogger(32229): [2][UI_NAVIGATE] Navigation vers DIAGNOSTICS
+
+=== ROOT SU ===
+Accès root 'su' non disponible ou refusé. Seules les traces applicatives + CameraCharacteristics sont capturées.
+==================== END HAL_PROPS_LOGCAT_DUMPSYS ====================
+[2026-12-13 11:50:41.921][BREADCRUMB][Engine=CAM2][CamID=2][Phase=UI_NAVIGATE] Navigation vers CAMERA
+[2026-12-13 11:50:42.120][BREADCRUMB][Engine=CAM2][CamID=2][Phase=CAM2_SWITCH_START] Ouverture objectif 2x (ID=2)
+[2026-12-13 11:50:42.151][BREADCRUMB][Engine=CAM2][CamID=2][Phase=CAM2_SESSION_TIER_0] Config Preview+JPEG (1440x1080)
+[2026-12-13 11:50:42.560][BREADCRUMB][Engine=CAM2][CamID=2][Phase=CAM2_FIRST_FRAME_OK] 1ère trame reçue sur 2x (ID=2)
+[2026-12-13 11:50:42.562][BREADCRUMB][Engine=CAM2][CamID=2][Phase=CAM2_STREAMING_TIER_0] Streaming vérifié Preview+JPEG
+
+--------------------------------------------------------------------------------
+[#5][2026-12-13 11:50:42.569][INFO][Engine=CAM2][CamID=2][Phase=CAM2_STREAMING_TIER_0]
+TITRE         : Session Camera2 active sur 2x (ID 2)
+SYMPTOME      : Streaming vérifié au palier 0 [Preview+JPEG] Preview=1440x1080
+CAUSE DIRECTE : Configuration nominale (2 flux type Aperture) acceptée avec trames confirmées.
+--------------------------------------------------------------------------------
+[2026-12-13 11:50:43.778][BREADCRUMB][Engine=CAM2][CamID=5][Phase=UI_SELECT_LENS] Sélection objectif ID=5
+[2026-12-13 11:50:43.787][BREADCRUMB][Engine=CAM2][CamID=5][Phase=CAM2_SWITCH_START] Ouverture objectif 5x (ID=5)
+[2026-12-13 11:50:44.116][BREADCRUMB][Engine=CAM2][CamID=5][Phase=CAM2_SESSION_TIER_0] Config Preview+JPEG (1440x1080)
+
+--------------------------------------------------------------------------------
+[#6][2026-12-13 11:50:46.708][WARN][Engine=CAM2][CamID=5][Phase=CAM2_SESSION_TIER_0]
+TITRE         : 0 trame reçue en 2100ms au Palier 0 (ID 5)
+SYMPTOME      : Session [Preview+JPEG] configurée mais onCaptureCompleted() n'a livré aucune image.
+CAUSE DIRECTE : Pipeline capteur ov08a10 figé au premier palier (SessionConfig/OIS/FPS) — essai du palier suivant.
+--------------------------------------------------------------------------------
+[2026-12-13 11:50:46.720][BREADCRUMB][Engine=CAM2][CamID=5][Phase=CAM2_SESSION_TIER_1] Config Legacy_MinimalNoOIS_Preview+JPEG (1440x1080)
+
+--------------------------------------------------------------------------------
+[#7][2026-12-13 11:50:51.986][WARN][Engine=CAM2][CamID=5][Phase=CAM2_SESSION_TIER_1]
+TITRE         : Exception createCaptureSession Palier 1 (ID 5)
+SYMPTOME      : CameraAccessException: CAMERA_ERROR (3): waitUntilIdle:2032: Camera 5: Error waiting to drain: Connection timed out (-110)
+CAUSE DIRECTE : Rejet immédiat avant onConfigured pour Legacy_MinimalNoOIS_Preview+JPEG.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#8][2026-12-13 11:50:51.988][WARN][Engine=CAM2][CamID=5][Phase=CAM2_SESSION_TIER_1]
+TITRE         : Rejet de session HAL (Palier 1) sur ID 5
+SYMPTOME      : CameraCaptureSession.onConfigureFailed() pour Téléobjectif Périscope/OIS 5x
+CAUSE DIRECTE : Le HAL CamX a refusé la combinaison de surfaces/paramètres du palier 1.
+SOUS-CAUSES (PROBLEME DANS LE PROBLEME) :
+  1. Sous-cause ZSL: camera.disable_zsl_mode=1 sur cette ROM; activer ZSL provoque un rejet CHI sur les flux auxiliaires.
+  2. Sous-cause pipeline Téléobjectif (ov08a10): Les flux combinés Preview+ImageAnalysis+JPEG à haute résolution dépassent parfois le nombre de ports RDI/IFE alloués par CamX sur les téléobjectifs.
+  3. Sous-cause configuration soumise: Palier=1 | Surfaces=[Legacy_MinimalNoOIS_Preview+JPEG] | FPS=default | ZSL=false
+REMEDIATION   : Bascule automatique vers le palier de repli suivant (réduction du nombre de flux simultanés et/ou résolution 4:3 native).
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#9][2026-12-13 11:50:51.992][WARN][Engine=CAM2][CamID=5][Phase=CAM2_SESSION_TIER_1]
+TITRE         : Réouverture fraîche CameraDevice ID 5 avant Palier 2
+SYMPTOME      : Le CameraDevice précédent a été fermé ou réinitialisé.
+CAUSE DIRECTE : Évite d'appeler createCaptureSession sur un descripteur fermé/bloqué.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#10][2026-12-13 11:50:51.999][ERROR][Engine=CAM2][CamID=5][Phase=CAM2_SESSION_TIER_1]
+TITRE         : Échec CameraDevice sur Téléobjectif Périscope/OIS 5x (ERROR_CAMERA_DEVICE (4))
+SYMPTOME      : CameraDevice.StateCallback.onError(ERROR_CAMERA_DEVICE (4)) déclenché sur ID=5 (ov08a10)
+CAUSE DIRECTE : Défaillance interne du nœud HAL CamX pour Téléobjectif Périscope/OIS 5x.
+SOUS-CAUSES (PROBLEME DANS LE PROBLEME) :
+  1. Sous-cause 1: Le pipeline CamX/CHI du capteur ov08a10 a rencontré une erreur fatale matérielle ou de synchronisation capteur (sensorsync).
+  2. Sous-cause 2: Ce capteur expose des formats RAW dans StreamConfigurationMap sans capacité RAW active; une requête/surface incompatible peut faire planter le nœud CHI.
+REMEDIATION   : Fermeture forcée + attente du verrou de libération HAL avant réinitialisation ou passage au palier de repli.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#11][2026-12-13 11:50:53.807][ERROR][Engine=CAM2][CamID=5][Phase=CAM2_SESSION_TIER_1]
+TITRE         : Blocage Binder lors de la fermeture HAL (ID 5)
+SYMPTOME      : session.close() / dev.close() n'a pas répondu sous 1800ms
+CAUSE DIRECTE : cameraserver/CamX est figé sur l'objectif ID 5; déverrouillage forcé du mutex applicatif pour éviter le gel de l'interface.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#12][2026-12-13 11:50:53.818][WARN][Engine=CAM2][CamID=5][Phase=CAM2_SESSION_TIER_1]
+TITRE         : Arrêt paliers Camera2 (HAL bloqué sur ID 5)
+SYMPTOME      : La fermeture du descripteur précédent a expiré.
+CAUSE DIRECTE : cameraserver retient encore le capteur ID 5; inutile de prolonger l'attente.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#13][2026-12-13 11:50:53.826][ERROR][Engine=CAM2][CamID=5][Phase=CAM2_SESSION_TIER_1]
+TITRE         : 0 trame reçue sur tous les paliers ID 5
+SYMPTOME      : Échec des paliers (0..3) sur Téléobjectif Périscope/OIS 5x (ov08a10)
+CAUSE DIRECTE : Le HAL CamX accepte la configuration mais ne délivre aucune trame sur ov08a10 (ID 5).
+SOUS-CAUSES (PROBLEME DANS LE PROBLEME) :
+  1. Vérifiez les détails des paliers précédents dans ce log.
+  2. Si exposé à CameraX, bascule automatique ou manuelle vers CAMX recommandée.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#14][2026-12-13 11:50:53.989][WARN][Engine=CAMX][CamID=5][Phase=CAM2_SESSION_TIER_1]
+TITRE         : Bascule auto CAM2 -> CAMX sur ID 5
+SYMPTOME      : Camera2 n'a reçu aucune trame exploitable sur 5x (ID 5).
+CAUSE DIRECTE : Tentative de récupération automatique via CameraX qui gère son propre graphe de surfaces.
+--------------------------------------------------------------------------------
+[2026-12-13 11:50:55.704][BREADCRUMB][Engine=CAMX][CamID=5][Phase=CAMX_BIND_START] Ouverture CameraX 5x (ID=5)
+[2026-12-13 11:50:57.218][BREADCRUMB][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_0] Liaison CameraX palier 0 (ID=5)
+
+--------------------------------------------------------------------------------
+[#15][2026-12-13 11:51:00.171][WARN][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_0]
+TITRE         : CameraX sans trame au Palier 0 (ID 5)
+SYMPTOME      : PreviewView.previewStreamState est resté IDLE >2800ms (0 trame rendue)
+CAUSE DIRECTE : Le HAL CamX n'a pas démarré le flux sur ce palier CameraX.
+--------------------------------------------------------------------------------
+[2026-12-13 11:51:00.185][BREADCRUMB][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_1] Liaison CameraX palier 1 (ID=5)
+
+--------------------------------------------------------------------------------
+[#16][2026-12-13 11:51:03.061][WARN][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_1]
+TITRE         : CameraX sans trame au Palier 1 (ID 5)
+SYMPTOME      : PreviewView.previewStreamState est resté IDLE >2800ms (0 trame rendue)
+CAUSE DIRECTE : Le HAL CamX n'a pas démarré le flux sur ce palier CameraX.
+--------------------------------------------------------------------------------
+[2026-12-13 11:51:03.077][BREADCRUMB][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_2] Liaison CameraX palier 2 (ID=5)
+
+--------------------------------------------------------------------------------
+[#17][2026-12-13 11:51:05.938][WARN][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_2]
+TITRE         : CameraX sans trame au Palier 2 (ID 5)
+SYMPTOME      : PreviewView.previewStreamState est resté IDLE >2800ms (0 trame rendue)
+CAUSE DIRECTE : Le HAL CamX n'a pas démarré le flux sur ce palier CameraX.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#18][2026-12-13 11:51:05.953][ERROR][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_2]
+TITRE         : Échec CameraX 0 trame sur ID 5
+SYMPTOME      : Tous les paliers CameraX (0..2) sont restés sans trame vidéo.
+CAUSE DIRECTE : Le capteur ov08a10 (ID 5) bloque la sortie vidéo sous CameraX.
+--------------------------------------------------------------------------------
+[2026-12-13 11:51:15.517][BREADCRUMB][Engine=CAMX][CamID=5][Phase=CAMX_BIND_START] Ouverture CameraX 5x (ID=5)
+[2026-12-13 11:51:17.065][BREADCRUMB][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_0] Liaison CameraX palier 0 (ID=5)
+
+--------------------------------------------------------------------------------
+[#19][2026-12-13 11:51:19.967][WARN][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_0]
+TITRE         : CameraX sans trame au Palier 0 (ID 5)
+SYMPTOME      : PreviewView.previewStreamState est resté IDLE >2800ms (0 trame rendue)
+CAUSE DIRECTE : Le HAL CamX n'a pas démarré le flux sur ce palier CameraX.
+--------------------------------------------------------------------------------
+[2026-12-13 11:51:19.982][BREADCRUMB][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_1] Liaison CameraX palier 1 (ID=5)
+
+--------------------------------------------------------------------------------
+[#20][2026-12-13 11:51:22.852][WARN][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_1]
+TITRE         : CameraX sans trame au Palier 1 (ID 5)
+SYMPTOME      : PreviewView.previewStreamState est resté IDLE >2800ms (0 trame rendue)
+CAUSE DIRECTE : Le HAL CamX n'a pas démarré le flux sur ce palier CameraX.
+--------------------------------------------------------------------------------
+[2026-12-13 11:51:22.865][BREADCRUMB][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_2] Liaison CameraX palier 2 (ID=5)
+
+--------------------------------------------------------------------------------
+[#21][2026-12-13 11:51:25.718][WARN][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_2]
+TITRE         : CameraX sans trame au Palier 2 (ID 5)
+SYMPTOME      : PreviewView.previewStreamState est resté IDLE >2800ms (0 trame rendue)
+CAUSE DIRECTE : Le HAL CamX n'a pas démarré le flux sur ce palier CameraX.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#22][2026-12-13 11:51:25.729][ERROR][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_2]
+TITRE         : Échec CameraX 0 trame sur ID 5
+SYMPTOME      : Tous les paliers CameraX (0..2) sont restés sans trame vidéo.
+CAUSE DIRECTE : Le capteur ov08a10 (ID 5) bloque la sortie vidéo sous CameraX.
+--------------------------------------------------------------------------------
+[2026-12-13 11:51:32.588][BREADCRUMB][Engine=CAMX][CamID=5][Phase=UI_NAVIGATE] Navigation vers DIAGNOSTICS
+[2026-12-13 11:51:45.489][BREADCRUMB][Engine=CAMX][CamID=5][Phase=UI_NAVIGATE] Navigation vers CAMERA
+[2026-12-13 11:51:45.682][BREADCRUMB][Engine=CAMX][CamID=5][Phase=CAMX_BIND_START] Ouverture CameraX 5x (ID=5)
+[2026-12-13 11:51:45.695][BREADCRUMB][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_0] Liaison CameraX palier 0 (ID=5)
+[2026-12-13 11:51:47.126][BREADCRUMB][Engine=CAM2][CamID=5][Phase=UI_SWITCH_ENGINE] Bascule moteur vers CAM2
+
+--------------------------------------------------------------------------------
+[#23][2026-12-13 11:51:48.566][WARN][Engine=CAMX][CamID=5][Phase=UI_SWITCH_ENGINE]
+TITRE         : CameraX sans trame au Palier 0 (ID 5)
+SYMPTOME      : PreviewView.previewStreamState est resté IDLE >2800ms (0 trame rendue)
+CAUSE DIRECTE : Le HAL CamX n'a pas démarré le flux sur ce palier CameraX.
+--------------------------------------------------------------------------------
+[2026-12-13 11:51:48.589][BREADCRUMB][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_1] Liaison CameraX palier 1 (ID=5)
+
+--------------------------------------------------------------------------------
+[#24][2026-12-13 11:51:51.437][WARN][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_1]
+TITRE         : CameraX sans trame au Palier 1 (ID 5)
+SYMPTOME      : PreviewView.previewStreamState est resté IDLE >2800ms (0 trame rendue)
+CAUSE DIRECTE : Le HAL CamX n'a pas démarré le flux sur ce palier CameraX.
+--------------------------------------------------------------------------------
+[2026-12-13 11:51:51.451][BREADCRUMB][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_2] Liaison CameraX palier 2 (ID=5)
+
+--------------------------------------------------------------------------------
+[#25][2026-12-13 11:51:54.299][WARN][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_2]
+TITRE         : CameraX sans trame au Palier 2 (ID 5)
+SYMPTOME      : PreviewView.previewStreamState est resté IDLE >2800ms (0 trame rendue)
+CAUSE DIRECTE : Le HAL CamX n'a pas démarré le flux sur ce palier CameraX.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#26][2026-12-13 11:51:54.312][ERROR][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_2]
+TITRE         : Échec CameraX 0 trame sur ID 5
+SYMPTOME      : Tous les paliers CameraX (0..2) sont restés sans trame vidéo.
+CAUSE DIRECTE : Le capteur ov08a10 (ID 5) bloque la sortie vidéo sous CameraX.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#27][2026-12-13 11:51:54.342][INFO][Engine=CAM2][CamID=5][Phase=CAMX_BIND_TIER_2]
+TITRE         : Bascule Moteur -> CAM2
+SYMPTOME      : Changement de moteur sur l'objectif ID 5
+CAUSE DIRECTE : Action utilisateur pour comparer Camera2 vs CameraX.
+--------------------------------------------------------------------------------
+[2026-12-13 11:51:54.452][BREADCRUMB][Engine=CAM2][CamID=5][Phase=CAM2_SWITCH_START] Ouverture objectif 5x (ID=5)
+[2026-12-13 11:52:17.935][BREADCRUMB][Engine=CAMX][CamID=5][Phase=UI_SWITCH_ENGINE] Bascule moteur vers CAMX
+[2026-12-13 11:52:19.213][BREADCRUMB][Engine=CAM2][CamID=5][Phase=UI_SWEEP_ALL] Lancement test séquentiel multi-objectifs
+
+--------------------------------------------------------------------------------
+[#28][2026-12-13 11:52:26.910][ERROR][Engine=CAM2][CamID=5][Phase=CAM2_DEVICE_OPENED]
+TITRE         : 0 trame reçue sur tous les paliers ID 5
+SYMPTOME      : Échec des paliers (0..3) sur Téléobjectif Périscope/OIS 5x (ov08a10)
+CAUSE DIRECTE : Le HAL CamX accepte la configuration mais ne délivre aucune trame sur ov08a10 (ID 5).
+SOUS-CAUSES (PROBLEME DANS LE PROBLEME) :
+  1. Vérifiez les détails des paliers précédents dans ce log.
+  2. Si exposé à CameraX, bascule automatique ou manuelle vers CAMX recommandée.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#29][2026-12-13 11:52:26.940][WARN][Engine=CAMX][CamID=5][Phase=CAM2_DEVICE_OPENED]
+TITRE         : Bascule auto CAM2 -> CAMX sur ID 5
+SYMPTOME      : Camera2 n'a reçu aucune trame exploitable sur 5x (ID 5).
+CAUSE DIRECTE : Tentative de récupération automatique via CameraX qui gère son propre graphe de surfaces.
+--------------------------------------------------------------------------------
+
+==================== SWEEP_MULTI_OBJECTIFS_CAMX @ 2026-12-13 11:52:26.946 ====================
+Démarrage du test séquentiel sur 6 objectifs (1x(0), 2x(2), 5x(5), 0.6x(3), Macro(4), Front(1))
+==================== END SWEEP_MULTI_OBJECTIFS_CAMX ====================
+[2026-12-13 11:52:27.301][BREADCRUMB][Engine=CAMX][CamID=2][Phase=CAMX_BIND_START] Ouverture CameraX 2x (ID=2)
+[2026-12-13 11:52:27.362][BREADCRUMB][Engine=CAMX][CamID=2][Phase=CAMX_BIND_TIER_0] Liaison CameraX palier 0 (ID=2)
+[2026-12-13 11:52:27.895][BREADCRUMB][Engine=CAMX][CamID=2][Phase=CAMX_FIRST_FRAME_OK] Streaming vérifié CamX(Preview+Capture+Analysis) (ID=2)
+
+--------------------------------------------------------------------------------
+[#30][2026-12-13 11:52:27.906][INFO][Engine=CAMX][CamID=2][Phase=CAMX_FIRST_FRAME_OK]
+TITRE         : Session CameraX active sur 2x (ID 2)
+SYMPTOME      : CamX(Preview+Capture+Analysis) lié avec trames confirmées via Camera2CameraFilter
+CAUSE DIRECTE : UseCases nominaux acceptés et flux vidéo confirmé.
+--------------------------------------------------------------------------------
+[2026-12-13 11:52:28.266][BREADCRUMB][Engine=CAMX][CamID=5][Phase=CAMX_BIND_START] Ouverture CameraX 5x (ID=5)
+[2026-12-13 11:52:28.699][BREADCRUMB][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_0] Liaison CameraX palier 0 (ID=5)
+
+--------------------------------------------------------------------------------
+[#31][2026-12-13 11:52:31.572][WARN][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_0]
+TITRE         : CameraX sans trame au Palier 0 (ID 5)
+SYMPTOME      : PreviewView.previewStreamState est resté IDLE >2800ms (0 trame rendue)
+CAUSE DIRECTE : Le HAL CamX n'a pas démarré le flux sur ce palier CameraX.
+--------------------------------------------------------------------------------
+[2026-12-13 11:52:31.585][BREADCRUMB][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_1] Liaison CameraX palier 1 (ID=5)
+
+--------------------------------------------------------------------------------
+[#32][2026-12-13 11:52:34.442][WARN][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_1]
+TITRE         : CameraX sans trame au Palier 1 (ID 5)
+SYMPTOME      : PreviewView.previewStreamState est resté IDLE >2800ms (0 trame rendue)
+CAUSE DIRECTE : Le HAL CamX n'a pas démarré le flux sur ce palier CameraX.
+--------------------------------------------------------------------------------
+[2026-12-13 11:52:34.454][BREADCRUMB][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_2] Liaison CameraX palier 2 (ID=5)
+
+--------------------------------------------------------------------------------
+[#33][2026-12-13 11:52:37.306][WARN][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_2]
+TITRE         : CameraX sans trame au Palier 2 (ID 5)
+SYMPTOME      : PreviewView.previewStreamState est resté IDLE >2800ms (0 trame rendue)
+CAUSE DIRECTE : Le HAL CamX n'a pas démarré le flux sur ce palier CameraX.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#34][2026-12-13 11:52:37.319][ERROR][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_2]
+TITRE         : Échec CameraX 0 trame sur ID 5
+SYMPTOME      : Tous les paliers CameraX (0..2) sont restés sans trame vidéo.
+CAUSE DIRECTE : Le capteur ov08a10 (ID 5) bloque la sortie vidéo sous CameraX.
+--------------------------------------------------------------------------------
+[2026-12-13 11:52:37.681][BREADCRUMB][Engine=CAMX][CamID=3][Phase=CAMX_BIND_START] Ouverture CameraX 0.6x (ID=3)
+[2026-12-13 11:52:37.961][BREADCRUMB][Engine=CAMX][CamID=3][Phase=CAMX_BIND_TIER_0] Liaison CameraX palier 0 (ID=3)
+
+--------------------------------------------------------------------------------
+[#35][2026-12-13 11:52:40.862][WARN][Engine=CAMX][CamID=3][Phase=CAMX_BIND_TIER_0]
+TITRE         : CameraX sans trame au Palier 0 (ID 3)
+SYMPTOME      : PreviewView.previewStreamState est resté IDLE >2800ms (0 trame rendue)
+CAUSE DIRECTE : Le HAL CamX n'a pas démarré le flux sur ce palier CameraX.
+--------------------------------------------------------------------------------
+[2026-12-13 11:52:40.879][BREADCRUMB][Engine=CAMX][CamID=3][Phase=CAMX_BIND_TIER_1] Liaison CameraX palier 1 (ID=3)
+
+--------------------------------------------------------------------------------
+[#36][2026-12-13 11:52:43.747][WARN][Engine=CAMX][CamID=3][Phase=CAMX_BIND_TIER_1]
+TITRE         : CameraX sans trame au Palier 1 (ID 3)
+SYMPTOME      : PreviewView.previewStreamState est resté IDLE >2800ms (0 trame rendue)
+CAUSE DIRECTE : Le HAL CamX n'a pas démarré le flux sur ce palier CameraX.
+--------------------------------------------------------------------------------
+[2026-12-13 11:52:43.764][BREADCRUMB][Engine=CAMX][CamID=3][Phase=CAMX_BIND_TIER_2] Liaison CameraX palier 2 (ID=3)
+
+--------------------------------------------------------------------------------
+[#37][2026-12-13 11:52:46.604][WARN][Engine=CAMX][CamID=3][Phase=CAMX_BIND_TIER_2]
+TITRE         : CameraX sans trame au Palier 2 (ID 3)
+SYMPTOME      : PreviewView.previewStreamState est resté IDLE >2800ms (0 trame rendue)
+CAUSE DIRECTE : Le HAL CamX n'a pas démarré le flux sur ce palier CameraX.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#38][2026-12-13 11:52:46.621][ERROR][Engine=CAMX][CamID=3][Phase=CAMX_BIND_TIER_2]
+TITRE         : Échec CameraX 0 trame sur ID 3
+SYMPTOME      : Tous les paliers CameraX (0..2) sont restés sans trame vidéo.
+CAUSE DIRECTE : Le capteur imx350 (ID 3) bloque la sortie vidéo sous CameraX.
+--------------------------------------------------------------------------------
+[2026-12-13 11:52:46.982][BREADCRUMB][Engine=CAMX][CamID=4][Phase=CAMX_BIND_START] Ouverture CameraX Macro (ID=4)
+[2026-12-13 11:52:47.197][BREADCRUMB][Engine=CAMX][CamID=4][Phase=CAMX_BIND_TIER_0] Liaison CameraX palier 0 (ID=4)
+
+--------------------------------------------------------------------------------
+[#39][2026-12-13 11:52:50.064][WARN][Engine=CAMX][CamID=4][Phase=CAMX_BIND_TIER_0]
+TITRE         : CameraX sans trame au Palier 0 (ID 4)
+SYMPTOME      : PreviewView.previewStreamState est resté IDLE >2800ms (0 trame rendue)
+CAUSE DIRECTE : Le HAL CamX n'a pas démarré le flux sur ce palier CameraX.
+--------------------------------------------------------------------------------
+[2026-12-13 11:52:50.079][BREADCRUMB][Engine=CAMX][CamID=4][Phase=CAMX_BIND_TIER_1] Liaison CameraX palier 1 (ID=4)
+
+--------------------------------------------------------------------------------
+[#40][2026-12-13 11:52:52.940][WARN][Engine=CAMX][CamID=4][Phase=CAMX_BIND_TIER_1]
+TITRE         : CameraX sans trame au Palier 1 (ID 4)
+SYMPTOME      : PreviewView.previewStreamState est resté IDLE >2800ms (0 trame rendue)
+CAUSE DIRECTE : Le HAL CamX n'a pas démarré le flux sur ce palier CameraX.
+--------------------------------------------------------------------------------
+[2026-12-13 11:52:52.956][BREADCRUMB][Engine=CAMX][CamID=4][Phase=CAMX_BIND_TIER_2] Liaison CameraX palier 2 (ID=4)
+
+--------------------------------------------------------------------------------
+[#41][2026-12-13 11:52:55.803][WARN][Engine=CAMX][CamID=4][Phase=CAMX_BIND_TIER_2]
+TITRE         : CameraX sans trame au Palier 2 (ID 4)
+SYMPTOME      : PreviewView.previewStreamState est resté IDLE >2800ms (0 trame rendue)
+CAUSE DIRECTE : Le HAL CamX n'a pas démarré le flux sur ce palier CameraX.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#42][2026-12-13 11:52:55.817][ERROR][Engine=CAMX][CamID=4][Phase=CAMX_BIND_TIER_2]
+TITRE         : Échec CameraX 0 trame sur ID 4
+SYMPTOME      : Tous les paliers CameraX (0..2) sont restés sans trame vidéo.
+CAUSE DIRECTE : Le capteur ov02a10 (ID 4) bloque la sortie vidéo sous CameraX.
+--------------------------------------------------------------------------------
+[2026-12-13 11:52:56.181][BREADCRUMB][Engine=CAMX][CamID=1][Phase=CAMX_BIND_START] Ouverture CameraX Front (ID=1)
+[2026-12-13 11:52:56.395][BREADCRUMB][Engine=CAMX][CamID=1][Phase=CAMX_BIND_TIER_0] Liaison CameraX palier 0 (ID=1)
+
+--------------------------------------------------------------------------------
+[#43][2026-12-13 11:52:59.286][WARN][Engine=CAMX][CamID=1][Phase=CAMX_BIND_TIER_0]
+TITRE         : CameraX sans trame au Palier 0 (ID 1)
+SYMPTOME      : PreviewView.previewStreamState est resté IDLE >2800ms (0 trame rendue)
+CAUSE DIRECTE : Le HAL CamX n'a pas démarré le flux sur ce palier CameraX.
+--------------------------------------------------------------------------------
+[2026-12-13 11:52:59.302][BREADCRUMB][Engine=CAMX][CamID=1][Phase=CAMX_BIND_TIER_1] Liaison CameraX palier 1 (ID=1)
+
+--------------------------------------------------------------------------------
+[#44][2026-12-13 11:53:02.165][WARN][Engine=CAMX][CamID=1][Phase=CAMX_BIND_TIER_1]
+TITRE         : CameraX sans trame au Palier 1 (ID 1)
+SYMPTOME      : PreviewView.previewStreamState est resté IDLE >2800ms (0 trame rendue)
+CAUSE DIRECTE : Le HAL CamX n'a pas démarré le flux sur ce palier CameraX.
+--------------------------------------------------------------------------------
+[2026-12-13 11:53:02.178][BREADCRUMB][Engine=CAMX][CamID=1][Phase=CAMX_BIND_TIER_2] Liaison CameraX palier 2 (ID=1)
+
+--------------------------------------------------------------------------------
+[#45][2026-12-13 11:53:05.030][WARN][Engine=CAMX][CamID=1][Phase=CAMX_BIND_TIER_2]
+TITRE         : CameraX sans trame au Palier 2 (ID 1)
+SYMPTOME      : PreviewView.previewStreamState est resté IDLE >2800ms (0 trame rendue)
+CAUSE DIRECTE : Le HAL CamX n'a pas démarré le flux sur ce palier CameraX.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#46][2026-12-13 11:53:05.050][ERROR][Engine=CAMX][CamID=1][Phase=CAMX_BIND_TIER_2]
+TITRE         : Échec CameraX 0 trame sur ID 1
+SYMPTOME      : Tous les paliers CameraX (0..2) sont restés sans trame vidéo.
+CAUSE DIRECTE : Le capteur s5kgd1 (ID 1) bloque la sortie vidéo sous CameraX.
+--------------------------------------------------------------------------------
+
+==================== BILAN_SWEEP_CAMX @ 2026-12-13 11:53:05.417 ====================
+ID=0 [1x / s5khmx] -> INDÉTERMINÉ
+ID=2 [2x / s5k2l7] -> OK (Palier 0: CamX(Preview+Capture+Analysis))
+ID=5 [5x / ov08a10] -> ÉCHEC (Le capteur ov08a10 (ID 5) bloque la sortie vidéo sous CameraX.)
+ID=3 [0.6x / imx350] -> ÉCHEC (Le capteur imx350 (ID 3) bloque la sortie vidéo sous CameraX.)
+ID=4 [Macro / ov02a10] -> ÉCHEC (Le capteur ov02a10 (ID 4) bloque la sortie vidéo sous CameraX.)
+ID=1 [Front / s5kgd1] -> ÉCHEC (Le capteur s5kgd1 (ID 1) bloque la sortie vidéo sous CameraX.)
+==================== END BILAN_SWEEP_CAMX ====================
+[2026-12-13 11:53:05.429][BREADCRUMB][Engine=CAMX][CamID=5][Phase=CAMX_BIND_START] Ouverture CameraX 5x (ID=5)
+[2026-12-13 11:53:07.239][BREADCRUMB][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_0] Liaison CameraX palier 0 (ID=5)
+
+--------------------------------------------------------------------------------
+[#47][2026-12-13 11:53:10.117][WARN][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_0]
+TITRE         : CameraX sans trame au Palier 0 (ID 5)
+SYMPTOME      : PreviewView.previewStreamState est resté IDLE >2800ms (0 trame rendue)
+CAUSE DIRECTE : Le HAL CamX n'a pas démarré le flux sur ce palier CameraX.
+--------------------------------------------------------------------------------
+[2026-12-13 11:53:10.131][BREADCRUMB][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_1] Liaison CameraX palier 1 (ID=5)
+
+--------------------------------------------------------------------------------
+[#48][2026-12-13 11:53:12.969][WARN][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_1]
+TITRE         : CameraX sans trame au Palier 1 (ID 5)
+SYMPTOME      : PreviewView.previewStreamState est resté IDLE >2800ms (0 trame rendue)
+CAUSE DIRECTE : Le HAL CamX n'a pas démarré le flux sur ce palier CameraX.
+--------------------------------------------------------------------------------
+[2026-12-13 11:53:12.992][BREADCRUMB][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_2] Liaison CameraX palier 2 (ID=5)
+
+--------------------------------------------------------------------------------
+[#49][2026-12-13 11:53:15.826][WARN][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_2]
+TITRE         : CameraX sans trame au Palier 2 (ID 5)
+SYMPTOME      : PreviewView.previewStreamState est resté IDLE >2800ms (0 trame rendue)
+CAUSE DIRECTE : Le HAL CamX n'a pas démarré le flux sur ce palier CameraX.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#50][2026-12-13 11:53:15.839][ERROR][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_2]
+TITRE         : Échec CameraX 0 trame sur ID 5
+SYMPTOME      : Tous les paliers CameraX (0..2) sont restés sans trame vidéo.
+CAUSE DIRECTE : Le capteur ov08a10 (ID 5) bloque la sortie vidéo sous CameraX.
+--------------------------------------------------------------------------------
+[2026-12-13 11:53:15.900][BREADCRUMB][Engine=CAMX][CamID=5][Phase=CAMX_BIND_START] Ouverture CameraX 5x (ID=5)
+[2026-12-13 11:53:17.424][BREADCRUMB][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_0] Liaison CameraX palier 0 (ID=5)
+
+--------------------------------------------------------------------------------
+[#51][2026-12-13 11:53:20.284][WARN][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_0]
+TITRE         : CameraX sans trame au Palier 0 (ID 5)
+SYMPTOME      : PreviewView.previewStreamState est resté IDLE >2800ms (0 trame rendue)
+CAUSE DIRECTE : Le HAL CamX n'a pas démarré le flux sur ce palier CameraX.
+--------------------------------------------------------------------------------
+[2026-12-13 11:53:20.299][BREADCRUMB][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_1] Liaison CameraX palier 1 (ID=5)
+
+--------------------------------------------------------------------------------
+[#52][2026-12-13 11:53:23.986][WARN][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_1]
+TITRE         : CameraX sans trame au Palier 1 (ID 5)
+SYMPTOME      : PreviewView.previewStreamState est resté IDLE >2800ms (0 trame rendue)
+CAUSE DIRECTE : Le HAL CamX n'a pas démarré le flux sur ce palier CameraX.
+--------------------------------------------------------------------------------
+[2026-12-13 11:53:23.999][BREADCRUMB][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_2] Liaison CameraX palier 2 (ID=5)
+
+--------------------------------------------------------------------------------
+[#53][2026-12-13 11:53:26.848][WARN][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_2]
+TITRE         : CameraX sans trame au Palier 2 (ID 5)
+SYMPTOME      : PreviewView.previewStreamState est resté IDLE >2800ms (0 trame rendue)
+CAUSE DIRECTE : Le HAL CamX n'a pas démarré le flux sur ce palier CameraX.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#54][2026-12-13 11:53:26.863][ERROR][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_2]
+TITRE         : Échec CameraX 0 trame sur ID 5
+SYMPTOME      : Tous les paliers CameraX (0..2) sont restés sans trame vidéo.
+CAUSE DIRECTE : Le capteur ov08a10 (ID 5) bloque la sortie vidéo sous CameraX.
+--------------------------------------------------------------------------------
+[2026-12-13 11:53:26.970][BREADCRUMB][Engine=CAMX][CamID=5][Phase=CAMX_BIND_START] Ouverture CameraX 5x (ID=5)
+[2026-12-13 11:53:28.496][BREADCRUMB][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_0] Liaison CameraX palier 0 (ID=5)
+
+--------------------------------------------------------------------------------
+[#55][2026-12-13 11:53:31.335][WARN][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_0]
+TITRE         : CameraX sans trame au Palier 0 (ID 5)
+SYMPTOME      : PreviewView.previewStreamState est resté IDLE >2800ms (0 trame rendue)
+CAUSE DIRECTE : Le HAL CamX n'a pas démarré le flux sur ce palier CameraX.
+--------------------------------------------------------------------------------
+[2026-12-13 11:53:31.361][BREADCRUMB][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_1] Liaison CameraX palier 1 (ID=5)
+
+--------------------------------------------------------------------------------
+[#56][2026-12-13 11:53:34.209][WARN][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_1]
+TITRE         : CameraX sans trame au Palier 1 (ID 5)
+SYMPTOME      : PreviewView.previewStreamState est resté IDLE >2800ms (0 trame rendue)
+CAUSE DIRECTE : Le HAL CamX n'a pas démarré le flux sur ce palier CameraX.
+--------------------------------------------------------------------------------
+[2026-12-13 11:53:34.223][BREADCRUMB][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_2] Liaison CameraX palier 2 (ID=5)
+
+--------------------------------------------------------------------------------
+[#57][2026-12-13 11:53:37.060][WARN][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_2]
+TITRE         : CameraX sans trame au Palier 2 (ID 5)
+SYMPTOME      : PreviewView.previewStreamState est resté IDLE >2800ms (0 trame rendue)
+CAUSE DIRECTE : Le HAL CamX n'a pas démarré le flux sur ce palier CameraX.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#58][2026-12-13 11:53:37.075][ERROR][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_2]
+TITRE         : Échec CameraX 0 trame sur ID 5
+SYMPTOME      : Tous les paliers CameraX (0..2) sont restés sans trame vidéo.
+CAUSE DIRECTE : Le capteur ov08a10 (ID 5) bloque la sortie vidéo sous CameraX.
+--------------------------------------------------------------------------------
+[2026-12-13 11:53:45.073][BREADCRUMB][Engine=CAMX][CamID=5][Phase=UI_NAVIGATE] Navigation vers DIAGNOSTICS
+[2026-12-13 11:53:49.933][BREADCRUMB][Engine=CAMX][CamID=5][Phase=UI_NAVIGATE] Navigation vers CAMERA
+[2026-12-13 11:53:50.110][BREADCRUMB][Engine=CAMX][CamID=5][Phase=CAMX_BIND_START] Ouverture CameraX 5x (ID=5)
+[2026-12-13 11:53:50.713][BREADCRUMB][Engine=CAM2][CamID=5][Phase=UI_SWITCH_ENGINE] Bascule moteur vers CAM2
+[2026-12-13 11:53:51.623][BREADCRUMB][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_0] Liaison CameraX palier 0 (ID=5)
+[2026-12-13 11:53:52.455][BREADCRUMB][Engine=CAM2][CamID=5][Phase=UI_SWITCH_ENGINE] Bascule moteur vers CAM2
+
+--------------------------------------------------------------------------------
+[#59][2026-12-13 11:53:54.500][WARN][Engine=CAMX][CamID=5][Phase=UI_SWITCH_ENGINE]
+TITRE         : CameraX sans trame au Palier 0 (ID 5)
+SYMPTOME      : PreviewView.previewStreamState est resté IDLE >2800ms (0 trame rendue)
+CAUSE DIRECTE : Le HAL CamX n'a pas démarré le flux sur ce palier CameraX.
+--------------------------------------------------------------------------------
+[2026-12-13 11:53:54.516][BREADCRUMB][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_1] Liaison CameraX palier 1 (ID=5)
+[2026-12-13 11:53:55.455][BREADCRUMB][Engine=CAM2][CamID=5][Phase=UI_SWITCH_ENGINE] Bascule moteur vers CAM2
+[2026-12-13 11:53:55.913][BREADCRUMB][Engine=CAM2][CamID=5][Phase=UI_SWITCH_ENGINE] Bascule moteur vers CAM2
+
+--------------------------------------------------------------------------------
+[#60][2026-12-13 11:53:57.376][WARN][Engine=CAMX][CamID=5][Phase=UI_SWITCH_ENGINE]
+TITRE         : CameraX sans trame au Palier 1 (ID 5)
+SYMPTOME      : PreviewView.previewStreamState est resté IDLE >2800ms (0 trame rendue)
+CAUSE DIRECTE : Le HAL CamX n'a pas démarré le flux sur ce palier CameraX.
+--------------------------------------------------------------------------------
+[2026-12-13 11:53:57.403][BREADCRUMB][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_2] Liaison CameraX palier 2 (ID=5)
+
+--------------------------------------------------------------------------------
+[#61][2026-12-13 11:54:00.271][WARN][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_2]
+TITRE         : CameraX sans trame au Palier 2 (ID 5)
+SYMPTOME      : PreviewView.previewStreamState est resté IDLE >2800ms (0 trame rendue)
+CAUSE DIRECTE : Le HAL CamX n'a pas démarré le flux sur ce palier CameraX.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+[#62][2026-12-13 11:54:00.290][ERROR][Engine=CAMX][CamID=5][Phase=CAMX_BIND_TIER_2]
+TITRE         : Échec CameraX 0 trame sur ID 5
+SYMPTOME      : Tous les paliers CameraX (0..2) sont restés sans trame vidéo.
+CAUSE DIRECTE : Le capteur ov08a10 (ID 5) bloque la sortie vidéo sous CameraX.
+--------------------------------------------------------------------------------
