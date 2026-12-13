@@ -9,6 +9,7 @@ import android.hardware.camera2.CameraMetadata
 import android.os.Build
 import android.util.Range
 import android.util.Size
+import android.view.SurfaceHolder
 
 object TucanaLensProfiler {
 
@@ -132,7 +133,10 @@ object TucanaLensProfiler {
 
         val jpegSizes = streamMap?.getOutputSizes(ImageFormat.JPEG)?.sortedByDescending { it.width * it.height } ?: emptyList()
         val yuvSizes = streamMap?.getOutputSizes(ImageFormat.YUV_420_888)?.sortedByDescending { it.width * it.height } ?: emptyList()
-        val previewSizes = streamMap?.getOutputSizes(SurfaceTexture::class.java)?.sortedByDescending { it.width * it.height } ?: emptyList()
+        val previewSizes = (streamMap?.getOutputSizes(SurfaceHolder::class.java)
+            ?: streamMap?.getOutputSizes(SurfaceTexture::class.java))
+            ?.sortedByDescending { it.width * it.height }
+            ?: emptyList()
         val rawSizes = if (hasRawCapability) {
             streamMap?.getOutputSizes(ImageFormat.RAW_SENSOR)?.sortedByDescending { it.width * it.height } ?: emptyList()
         } else emptyList()

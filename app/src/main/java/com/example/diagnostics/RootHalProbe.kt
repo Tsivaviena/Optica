@@ -114,10 +114,17 @@ object RootHalProbe {
                 "CameraX:V", "Camera2CameraImpl:V", "UseCase:V",
                 "CamX:W", "CameraService:W", "AndroidRuntime:E", "*:S"
             ),
-            timeoutMs = 1500
+            timeoutMs = 900
         ).ifBlank {
-            runCommandWithTimeout(listOf("logcat", "-d", "-t", "80"), timeoutMs = 1200)
+            runCommandWithTimeout(listOf("logcat", "-d", "-t", "80"), timeoutMs = 800)
         }
+    }
+
+    fun captureCrashBufferSync(lines: Int = 80): String {
+        return runCommandWithTimeout(
+            listOf("logcat", "-b", "crash", "-d", "-t", lines.toString(), "-v", "time"),
+            timeoutMs = 1000
+        )
     }
 
     fun getProp(key: String): String {

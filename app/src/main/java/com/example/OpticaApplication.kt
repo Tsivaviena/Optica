@@ -10,5 +10,6 @@ class OpticaApplication : Application() {
         // It is initialized inside MainActivity.onCreate(savedInstanceState) with launch intent.
         SingleLogFileWriter.init(this)
         SingleLogFileWriter.installUncaughtCrashHandler(this)
+        SingleLogFileWriter.recordPreviousProcessExitIfNeeded(this)
     }
 }

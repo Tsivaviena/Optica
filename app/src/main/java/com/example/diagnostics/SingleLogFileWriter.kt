@@ -1,12 +1,15 @@
 package com.example.diagnostics
 
 import android.Manifest
+import android.app.ActivityManager
+import android.app.ApplicationExitInfo
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Environment
 import android.os.Process
 import android.util.Log
+import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -271,11 +274,128 @@ object SingleLogFileWriter {
         }
     }
 
+    fun logBreadcrumb(
+        phase: String,
+        detail: String,
+        engine: EngineMode? = lastActiveEngine,
+        cameraId: String? = lastActiveCameraId
+    ) {
+        lastSessionPhase = phase
+        val line = "[${now()}][BREADCRUMB][Engine=${engine?.shortLabel ?: "SYS"}][CamID=${cameraId ?: "-"}][Phase=$phase] $detail\n"
+        synchronized(writeLock) {
+            appendRawLocked(line, forceSync = false)
+        }
+        Log.d(TAG, "[$cameraId][$phase] $detail")
+    }
+
+    fun recordPreviousProcessExitIfNeeded(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return false
+        return runCatching {
+            recordPreviousExitApi30(context.applicationContext)
+        }.getOrDefault(false)
+    }
+
+    @RequiresApi(Build.VERSION_CODES.R)
+    private fun recordPreviousExitApi30(context: Context): Boolean {
+        val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager ?: return false
+        val exits = am.getHistoricalProcessExitReasons(context.packageName, 0, 5)
+        if (exits.isEmpty()) return false
+
+        val prefs = context.getSharedPreferences("optica_exit_prefs", Context.MODE_PRIVATE)
+        val lastRecordedTs = prefs.getLong("last_recorded_exit_ts", 0L)
+        val latest = exits.firstOrNull() ?: return false
+        if (latest.timestamp <= lastRecordedTs) return false
+
+        prefs.edit().putLong("last_recorded_exit_ts", latest.timestamp).apply()
+
+        val abnormalReasons = setOf(
+            ApplicationExitInfo.REASON_CRASH,
+            ApplicationExitInfo.REASON_CRASH_NATIVE,
+            ApplicationExitInfo.REASON_ANR,
+            ApplicationExitInfo.REASON_SIGNALED,
+            ApplicationExitInfo.REASON_INITIALIZATION_FAILURE,
+            ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE,
+            ApplicationExitInfo.REASON_UNKNOWN
+        )
+        val isAbnormal = latest.reason in abnormalReasons ||
+            (latest.reason == ApplicationExitInfo.REASON_LOW_MEMORY) ||
+            (latest.reason == ApplicationExitInfo.REASON_OTHER && latest.status != 0)
+        if (!isAbnormal) return false
+
+        val reasonLabel = when (latest.reason) {
+            ApplicationExitInfo.REASON_CRASH_NATIVE -> "CRASH_NATIVE (SIGSEGV/SIGABRT/tombstone)"
+            ApplicationExitInfo.REASON_CRASH -> "CRASH_JVM"
+            ApplicationExitInfo.REASON_ANR -> "ANR (Main Thread bloqué)"
+            ApplicationExitInfo.REASON_SIGNALED -> "SIGNALED (tué par signal OS)"
+            ApplicationExitInfo.REASON_LOW_MEMORY -> "LOW_MEMORY / LMK"
+            ApplicationExitInfo.REASON_INITIALIZATION_FAILURE -> "INITIALIZATION_FAILURE"
+            ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE -> "EXCESSIVE_RESOURCE_USAGE"
+            ApplicationExitInfo.REASON_OTHER -> "OTHER (status=${latest.status})"
+            else -> "REASON_${latest.reason}"
+        }
+        val signalName = decodePosixSignal(latest.status)
+        val exitDate = dateFormat.format(Date(latest.timestamp))
+        val traceExcerpt = runCatching {
+            latest.traceInputStream?.bufferedReader()?.use { reader ->
+                reader.readText().take(8_000)
+            }
+        }.getOrNull().orEmpty()
+
+        val severity = if (latest.reason == ApplicationExitInfo.REASON_LOW_MEMORY) {
+            DiagnosticSeverity.WARN
+        } else {
+            DiagnosticSeverity.FATAL
+        }
+
+        logEvent(
+            severity = severity,
+            title = "Arrêt anormal session précédente détecté ($reasonLabel)",
+            symptom = "Exit @$exitDate | PID=${latest.pid} | Status=${latest.status}$signalName | Desc=${latest.description ?: "(aucune)"}",
+            directCause = when (latest.reason) {
+                ApplicationExitInfo.REASON_CRASH_NATIVE ->
+                    "Crash natif C/C++ (contournant Java UncaughtExceptionHandler) — souvent lié à Surface/TextureView/HWUI ou au HAL CamX/MediaRecorder."
+                ApplicationExitInfo.REASON_ANR ->
+                    "Le thread UI a été bloqué trop longtemps (attente Surface/Camera2/IPC HAL)."
+                ApplicationExitInfo.REASON_CRASH ->
+                    "Exception JVM fatale lors de l'exécution précédente."
+                else ->
+                    "Processus terminé anormalement par le système ($reasonLabel)."
+            },
+            nestedCauses = listOfNotNull(
+                "Importance processus=${latest.importance}, PSS=${latest.pss}KB, RSS=${latest.rss}KB",
+                latest.description?.takeIf { it.isNotBlank() }?.let { "Description système: $it" }
+            ),
+            remediation = "Comparer avec le dernier [BREADCRUMB] ci-dessus dans le journal pour identifier l'action exacte qui a déclenché l'arrêt.",
+            engine = null,
+            cameraId = null,
+            technicalDetails = if (traceExcerpt.isNotBlank()) {
+                "=== APPLICATION_EXIT_TRACE ===\n$traceExcerpt"
+            } else {
+                "(aucune trace tombstone attachée par Android pour ce exitInfo)"
+            }
+        )
+        return true
+    }
+
+    private fun decodePosixSignal(status: Int): String {
+        val sig = if (status > 128) status - 128 else status
+        val name = when (sig) {
+            4 -> "SIGILL"
+            6 -> "SIGABRT"
+            7 -> "SIGBUS"
+            9 -> "SIGKILL"
+            11 -> "SIGSEGV"
+            15 -> "SIGTERM"
+            else -> return ""
+        }
+        return " [$name]"
+    }
+
     fun installUncaughtCrashHandler(context: Context) {
         if (crashHandlerInstalled) return
         crashHandlerInstalled = true
         val previousHandler = Thread.getDefaultUncaughtExceptionHandler()
-        val appCtx = context.applicationContext
+        appContext = context.applicationContext
 
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
             try {
@@ -283,9 +403,11 @@ object SingleLogFileWriter {
                 throwable.printStackTrace(PrintWriter(sw))
                 val stackText = sw.toString()
                 val causeChain = buildCauseChain(throwable)
-                val logcatExcerpt = RootHalProbe.captureQuickLogcatSync(lines = 150)
+                val crashedPhase = lastSessionPhase
 
                 lastSessionPhase = "UNCAUGHT_CRASH"
+                // Write and fsync the JVM crash IMMEDIATELY before spawning logcat so nothing is lost
+                // if the OS kills the process mid-logcat.
                 logEvent(
                     severity = DiagnosticSeverity.FATAL,
                     title = "CRASH FATAL NON CAPTURE (${throwable.javaClass.simpleName})",
@@ -293,18 +415,23 @@ object SingleLogFileWriter {
                     directCause = causeChain.firstOrNull() ?: throwable.javaClass.name,
                     nestedCauses = causeChain.drop(1) + listOf(
                         "Caméra active lors du crash: ID=${lastActiveCameraId ?: "aucune"}, Moteur=${lastActiveEngine.shortLabel}",
-                        "Phase d'exécution: $lastSessionPhase"
+                        "Dernière phase avant crash: $crashedPhase"
                     ),
-                    remediation = "Consulter la trace complète et l'extrait logcat ci-dessous pour identifier le composant responsable.",
+                    remediation = "Consulter la trace complète ci-dessous pour identifier le composant responsable.",
                     engine = lastActiveEngine,
                     cameraId = lastActiveCameraId,
-                    technicalDetails = buildString {
-                        appendLine("=== STACKTRACE ===")
-                        appendLine(stackText)
-                        appendLine("=== LOGCAT PRE-CRASH ===")
-                        appendLine(logcatExcerpt)
-                    }
+                    technicalDetails = "=== STACKTRACE ===\n$stackText"
                 )
+
+                val logcatExcerpt = runCatching { RootHalProbe.captureQuickLogcatSync(lines = 120) }.getOrDefault("")
+                if (logcatExcerpt.isNotBlank()) {
+                    synchronized(writeLock) {
+                        appendRawLocked(
+                            "\n==================== PRE_CRASH_LOGCAT @ ${now()} ====================\n$logcatExcerpt\n==================== END PRE_CRASH_LOGCAT ====================\n",
+                            forceSync = true
+                        )
+                    }
+                }
             } catch (_: Throwable) {
                 // Never mask original crash handler
             } finally {

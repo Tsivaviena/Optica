@@ -1,10 +1,13 @@
 package com.example.ui
 
-import android.graphics.SurfaceTexture
 import android.hardware.camera2.CameraMetadata
-import android.view.TextureView
+import android.view.SurfaceHolder
+import android.view.SurfaceView
 import android.view.ViewGroup
 import androidx.camera.view.PreviewView
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -134,8 +137,8 @@ fun CameraScreen(
     onOpenDiagnostics: () -> Unit,
     onRunAllLensesSweep: () -> Unit,
     onRequestStoragePermission: () -> Unit,
-    onAttachCamera2Surface: (TextureView, Int) -> Unit,
-    onDeferSurfaceTextureRelease: (SurfaceTexture) -> Unit,
+    onAttachCamera2Surface: (SurfaceView, Int) -> Unit,
+    onDetachCamera2Surface: (SurfaceView) -> Unit,
     onAttachCameraXView: (PreviewView, androidx.lifecycle.LifecycleOwner) -> Unit,
     onDismissToast: () -> Unit
 ) {
@@ -165,8 +168,8 @@ fun CameraScreen(
             .fillMaxSize()
             .background(OpticalVoid)
     ) {
-        // 1. Live Viewfinder Layer (Camera2 TextureView OR CameraX PreviewView)
-        Box(
+        // 1. Live Viewfinder Layer (Camera2 SurfaceView OR CameraX PreviewView)
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
                 .pointerInput(selectedLensId, engineMode) {
@@ -179,17 +182,39 @@ fun CameraScreen(
                 }
         ) {
             if (engineMode == EngineMode.CAMERA2) {
+                val activePreviewSize = (sessionState as? EngineSessionState.Active)?.info?.previewSize
+                val portraitAspect = remember(activePreviewSize) {
+                    if (activePreviewSize != null && activePreviewSize.width > 0 && activePreviewSize.height > 0) {
+                        val minD = minOf(activePreviewSize.width, activePreviewSize.height).toFloat()
+                        val maxD = maxOf(activePreviewSize.width, activePreviewSize.height).toFloat()
+                        (minD / maxD).coerceIn(0.45f, 1.5f)
+                    } else {
+                        3f / 4f
+                    }
+                }
+                val isLandscapeContainer = maxWidth > maxHeight
+                val targetAspect = if (isLandscapeContainer) 1f / portraitAspect else portraitAspect
+
                 AndroidView(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .then(if (isLandscapeContainer) Modifier.fillMaxHeight() else Modifier.fillMaxWidth())
+                        .aspectRatio(targetAspect),
                     factory = { ctx ->
-                        TextureView(ctx).apply {
+                        SurfaceView(ctx).apply {
                             layoutParams = ViewGroup.LayoutParams(
                                 ViewGroup.LayoutParams.MATCH_PARENT,
                                 ViewGroup.LayoutParams.MATCH_PARENT
                             )
-                            surfaceTextureListener = object : TextureView.SurfaceTextureListener {
-                                override fun onSurfaceTextureAvailable(
-                                    surface: SurfaceTexture,
+                            holder.addCallback(object : SurfaceHolder.Callback {
+                                override fun surfaceCreated(holder: SurfaceHolder) {
+                                    val rot = runCatching { display?.rotation }.getOrNull() ?: 0
+                                    onAttachCamera2Surface(this@apply, rot)
+                                }
+
+                                override fun surfaceChanged(
+                                    holder: SurfaceHolder,
+                                    format: Int,
                                     width: Int,
                                     height: Int
                                 ) {
@@ -197,19 +222,10 @@ fun CameraScreen(
                                     onAttachCamera2Surface(this@apply, rot)
                                 }
 
-                                override fun onSurfaceTextureSizeChanged(
-                                    surface: SurfaceTexture,
-                                    width: Int,
-                                    height: Int
-                                ) = Unit
-
-                                override fun onSurfaceTextureDestroyed(surface: SurfaceTexture): Boolean {
-                                    onDeferSurfaceTextureRelease(surface)
-                                    return false
+                                override fun surfaceDestroyed(holder: SurfaceHolder) {
+                                    onDetachCamera2Surface(this@apply)
                                 }
-
-                                override fun onSurfaceTextureUpdated(surface: SurfaceTexture) = Unit
-                            }
+                            })
                         }
                     }
                 )

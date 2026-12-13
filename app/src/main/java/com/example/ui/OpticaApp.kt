@@ -246,7 +246,7 @@ fun OpticaApp(
                 onRunAllLensesSweep = viewModel::runAllLensesDiagnosticSweep,
                 onRequestStoragePermission = requestAllFilesAccess,
                 onAttachCamera2Surface = viewModel::attachCamera2Surface,
-                onDeferSurfaceTextureRelease = viewModel::deferCamera2SurfaceRelease,
+                onDetachCamera2Surface = viewModel::detachCamera2Surface,
                 onAttachCameraXView = viewModel::attachCameraXView,
                 onDismissToast = viewModel::clearStatusToast
             )
